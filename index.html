@@ -4,40 +4,175 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0f14">
-<title>Diagnóstico OBD · Passat</title>
+<title>Mi Passat · Bitácora y diagnóstico</title>
 <style>
 :root{
-  --bg:#0b0f14;--panel:#121922;--panel2:#18212c;--line:#243040;
+  --bg:#0b0f14;--panel:#121922;--panel2:#18212c;--panel3:#1f2a37;--line:#243040;
   --tx:#e8eef5;--mut:#8a9bb0;--acc:#3ea6ff;--ok:#3ddc84;--warn:#ffb020;--bad:#ff5468;
-  --r:14px;
+  --c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;--c7:#9887ef;--c8:#eb6263;
+  --r:16px;
 }
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;background:rgba(11,15,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:12px}
-header h1{font-size:16px;font-weight:650;letter-spacing:.2px;flex:1}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+input,select,textarea,button{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:rgba(11,15,20,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:12px}
+header .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#1d4f80,#0f2a44);display:grid;place-items:center;flex:none}
+header h1{font-size:16px;font-weight:700;flex:1;line-height:1.2}
 header h1 small{display:block;font-size:12px;color:var(--mut);font-weight:400}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 3px rgba(255,84,104,.15);flex:none}
-.dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(61,220,132,.15)}
-.dot.busy{background:var(--warn);box-shadow:0 0 0 3px rgba(255,176,32,.15)}
-main{padding:16px;max-width:720px;margin:0 auto}
-section.tab{display:none}section.tab.act{display:block}
+.obdchip{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:5px 10px;background:var(--panel)}
+.dot{width:9px;height:9px;border-radius:50%;background:#55606e;flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(61,220,132,.18)}
+.dot.busy{background:var(--warn);box-shadow:0 0 0 3px rgba(255,176,32,.18)}
+main{padding:16px;max-width:760px;margin:0 auto}
+section.tab{display:none}section.tab.act{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
-.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);font-weight:600;margin-bottom:10px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--mut);font-weight:650;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 a{color:var(--acc);text-transform:none;letter-spacing:0;font-weight:500;font-size:13px;cursor:pointer}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--panel2);color:var(--tx);border:1px solid var(--line);cursor:pointer;min-height:46px}
-button.pri{background:var(--acc);color:#04121f;border-color:var(--acc);font-weight:650}
+button{border:1px solid var(--line);border-radius:12px;padding:11px 16px;background:var(--panel2);cursor:pointer;min-height:44px}
+button.pri{background:var(--acc);color:#04121f;border-color:var(--acc);font-weight:700}
 button.dng{background:transparent;color:var(--bad);border-color:rgba(255,84,104,.45)}
+button.ghost{background:transparent}
 button:disabled{opacity:.45}
 button.full{width:100%}
 .mut{color:var(--mut);font-size:13px}
-.big{font-size:28px;font-weight:700;letter-spacing:-.5px}
-.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.num{font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
 .pill.ok{color:var(--ok);border-color:rgba(61,220,132,.4)}
-.pill.warn{color:var(--warn);border-color:rgba(255,176,32,.4)}
-.pill.bad{color:var(--bad);border-color:rgba(255,84,104,.45)}
+.pill.warn{color:var(--warn);border-color:rgba(255,176,32,.45)}
+.pill.bad{color:var(--bad);border-color:rgba(255,84,104,.5)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* hero */
+.hero{background:radial-gradient(120% 140% at 100% 0%,#1b3a5c 0%,#121922 55%);border:1px solid #27415e;border-radius:20px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero .car{position:absolute;right:-10px;top:8px;opacity:.14;width:170px;height:170px}
+.hero .lbl{font-size:12px;color:#a9c4de;text-transform:uppercase;letter-spacing:.9px}
+.hero .odo{font-size:40px;font-weight:800;letter-spacing:-1px;margin:2px 0 2px;font-variant-numeric:tabular-nums}
+.hero .odo span{font-size:16px;color:#a9c4de;font-weight:600;margin-left:4px}
+.hero .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.hero .meta .pill{background:rgba(0,0,0,.25);color:#cfe2f4;border-color:#2d4a69}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;font-size:12px;background:rgba(0,0,0,.25);border-color:#2d4a69;border-radius:14px}
+.quick .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;gap:12px;align-items:flex-start}
+.stat .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}
+.stat .l{font-size:12px;color:var(--mut)}
+.stat .v{font-size:21px;font-weight:750;letter-spacing:-.4px;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
+.stat .s{font-size:12px;color:var(--mut);margin-top:2px}
+@media(min-width:620px){.stats{grid-template-columns:repeat(4,1fr)}}
+
+/* reminders */
+.rem{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.rem:last-child{border-bottom:0}
+.rem .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--panel3)}
+.rem .b{flex:1;min-width:0}
+.rem .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.bar{height:6px;border-radius:99px;background:var(--panel3);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--ok)}
+.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
+
+/* records list */
+.rec{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.rec:last-child{border-bottom:0}
+.rec .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}
+.rec .b{flex:1;min-width:0}
+.rec .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec .m{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec .m small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.monthhead{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px;margin:14px 0 2px;display:flex;justify-content:space-between}
+.empty{text-align:center;padding:26px 10px;color:var(--mut)}
+.empty svg{width:42px;height:42px;opacity:.5;margin-bottom:8px}
+
+/* chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:7px 13px;font-size:13px;min-height:0;display:flex;align-items:center;gap:6px;color:var(--mut)}
+.chip.act{background:var(--acc);color:#04121f;border-color:var(--acc);font-weight:650}
+.chip .sw{width:9px;height:9px;border-radius:50%}
+
+/* calendar */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calhead b{font-size:17px;text-transform:capitalize}
+.calhead button{min-height:38px;padding:6px 12px}
+.cal{display:grid;grid-template-columns:34px repeat(7,1fr);gap:4px}
+.cal .wd{font-size:11px;color:var(--mut);text-align:center;padding:4px 0}
+.cal .wk{font-size:10px;color:#5d6f84;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.cal .d{aspect-ratio:1/1.05;border-radius:10px;background:var(--panel2);border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums}
+.cal .d.out{opacity:.28}
+.cal .d.today{border-color:var(--acc)}
+.cal .d.sel{background:var(--acc);color:#04121f;font-weight:700}
+.cal .d .dots{display:flex;gap:2px;height:6px}
+.cal .d .dots i{width:6px;height:6px;border-radius:50%}
+
+/* charts */
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#0d141c;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-10px;opacity:0;transition:opacity .12s;z-index:3;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.tip b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.legend .li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.legend .li:last-child{border-bottom:0}
+.legend .sw{width:12px;height:12px;border-radius:4px;flex:none}
+.legend .n{flex:1}
+.legend .a{font-weight:650;font-variant-numeric:tabular-nums}
+.legend .p{color:var(--mut);font-size:12px;width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.donutwrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donutwrap .chart{width:170px;flex:none;margin:0 auto}
+.donutwrap .legend{flex:1;min-width:220px;margin-top:0}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:620px){.kpis{grid-template-columns:repeat(3,1fr)}}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .l{font-size:12px;color:var(--mut)}
+.kpi .v{font-size:20px;font-weight:750;font-variant-numeric:tabular-nums;margin-top:2px;letter-spacing:-.3px}
+
+/* sheet */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.backdrop.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--panel);border-top:1px solid var(--line);border-radius:22px 22px 0 0;max-height:92vh;overflow-y:auto;transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);padding:8px 16px calc(20px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.sheet{visibility:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s .25s}
+.sheet.show{transform:none;visibility:visible;transition:transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.sheet .grab{width:42px;height:5px;border-radius:99px;background:var(--line);margin:4px auto 10px}
+.sheet h3{font-size:19px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.types button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:14px;font-size:13px}
+.types .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:46px;outline:none}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--acc)}
+.f textarea{min-height:70px;resize:vertical}
+.f .hint{font-size:12px;color:var(--mut);margin-top:4px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tog{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--acc)}
+.selchips{display:flex;flex-wrap:wrap;gap:8px}
+.selchips label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);border-radius:99px;padding:7px 12px;font-size:13px;cursor:pointer;margin:0;color:var(--tx)}
+.selchips input{display:none}
+.selchips label:has(input:checked){background:rgba(62,166,255,.16);border-color:var(--acc);color:var(--acc)}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.ph{width:78px;height:78px;border-radius:12px;background:var(--panel2) center/cover;border:1px solid var(--line);position:relative;cursor:pointer}
+.ph .x{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--bad);color:#fff;display:grid;place-items:center;font-size:14px;border:2px solid var(--panel)}
+.ph.add{display:grid;place-items:center;color:var(--mut);border-style:dashed}
+.detail .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.detail .kv span:first-child{color:var(--mut)}
+.detail .kv span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.viewer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center}
+.viewer.show{display:flex}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.viewer button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:99px;width:44px;height:44px;padding:0}
+
+/* diag */
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px 10px;min-height:38px;font-size:13px;color:var(--mut);white-space:nowrap}
+.seg button.act{background:var(--panel3);color:var(--tx);font-weight:650}
+.dpane{display:none}.dpane.act{display:block}
 .mil{display:flex;align-items:center;gap:14px}
-.mil svg{flex:none}
+.big{font-size:20px;font-weight:700}
 .dtc{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--panel2)}
 .dtc b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;letter-spacing:.5px}
 .dtc .k{float:right}
@@ -47,8 +182,7 @@ button.full{width:100%}
 .tile .l{font-size:12px;color:var(--mut)}
 .tile .v{font-size:26px;font-weight:700;letter-spacing:-.5px;margin-top:4px;font-variant-numeric:tabular-nums}
 .tile .u{font-size:13px;color:var(--mut);font-weight:500;margin-left:3px}
-.tile.warn{border-color:rgba(255,176,32,.6)}.tile.bad{border-color:rgba(255,84,104,.7)}
-.tile.na{opacity:.4}
+.tile.warn{border-color:rgba(255,176,32,.6)}.tile.bad{border-color:rgba(255,84,104,.7)}.tile.na{opacity:.4}
 .mon{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .mon:last-child{border-bottom:0}
 .kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);gap:12px}
@@ -56,37 +190,67 @@ button.full{width:100%}
 .kv span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .chk{display:flex;align-items:center;gap:8px;padding:6px 0}
 .chk input{width:20px;height:20px;accent-color:var(--acc)}
-pre#log{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#9fb4c9;background:#070a0e;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-all}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:rgba(14,20,27,.97);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;border-radius:0;background:transparent;color:var(--mut);font-size:11px;padding:8px 2px 10px;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:4px}
-nav button svg{width:22px;height:22px}
-nav button.act{color:var(--acc)}
-.hist{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--panel2)}
-.hist .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+pre#log{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#9fb4c9;background:#070a0e;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-all}
 .notice{border-left:3px solid var(--warn);padding:10px 12px;background:rgba(255,176,32,.07);border-radius:8px;font-size:13px;color:#e9d6ad;margin-bottom:14px}
 .notice.err{border-color:var(--bad);background:rgba(255,84,104,.08);color:#f3c1c8}
-#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1f2b38;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center;z-index:9}
-#toast.show{opacity:1}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes s{to{transform:rotate(360deg)}}
+
+/* settings reminders */
+.remedit{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--panel2)}
+.remedit .h{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:650}
+.remedit .h input[type=text]{flex:1;background:transparent;border:0;border-bottom:1px solid var(--line);padding:4px 0;font-weight:650;outline:none}
+.remedit .f input{min-height:40px;padding:8px 10px}
+
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(14,20,27,.97);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:transparent;color:var(--mut);font-size:11px;padding:8px 2px 10px;min-height:64px;display:flex;flex-direction:column;align-items:center;gap:4px}
+nav button.act{color:var(--acc)}
+nav button.fab{flex:none;width:64px;position:relative}
+nav button.fab span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);width:56px;height:56px;border-radius:18px;background:var(--acc);color:#04121f;display:grid;place-items:center;box-shadow:0 8px 24px rgba(62,166,255,.35);border:4px solid var(--bg)}
+nav button.fab span svg{width:26px;height:26px;stroke-width:2.6}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#1f2b38;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center;z-index:70}
+#toast.show{opacity:1}
 </style>
 </head>
 <body>
 
 <header>
-  <span class="dot" id="dot"></span>
-  <h1>Diagnóstico OBD · Passat 2018<small id="status">Desconectado</small></h1>
+  <div class="logo"><svg class="i" style="color:#9fd0ff" viewBox="0 0 24 24"><path d="M5 17h14M3 17v-5l2-5h14l2 5v5M7 17v2M17 17v2M3 12h18M7 14.5h.01M17 14.5h.01"/></svg></div>
+  <h1><span id="vehName">Mi Passat</span><small id="hdrSub">Bitácora y diagnóstico</small></h1>
+  <div class="obdchip" id="obdChip"><span class="dot" id="dot"></span><span id="status">OBD</span></div>
 </header>
 
 <main>
+<!-- ============ INICIO ============ -->
+<section class="tab act" id="t-inicio"></section>
 
-<!-- INICIO -->
-<section class="tab act" id="t-inicio">
-  <div class="notice err" id="noSerial" hidden>Este navegador no tiene acceso a Bluetooth serial. Abre la página en <b>Chrome para Android</b> (versión reciente) desde un sitio https, como GitHub Pages.</div>
-
+<!-- ============ BITACORA ============ -->
+<section class="tab" id="t-bitacora">
   <div class="card">
-    <h2>Conexión</h2>
-    <p class="mut" style="margin-bottom:12px">1) Empareja el ELM327 en Ajustes → Bluetooth del teléfono (PIN 1234 o 0000). 2) Motor apagado y llave en ON, o motor encendido. 3) Conecta.</p>
+    <div class="calhead"><button id="calPrev" aria-label="Mes anterior"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><b id="calTitle"></b><button id="calNext" aria-label="Mes siguiente"><svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
+    <div class="cal" id="cal"></div>
+  </div>
+  <div class="chips" id="typeChips"></div>
+  <div class="card" id="recList"></div>
+</section>
+
+<!-- ============ REPORTES ============ -->
+<section class="tab" id="t-reportes">
+  <div class="chips" id="perChips"></div>
+  <div class="card"><h2>Resumen del periodo</h2><div class="kpis" id="kpis"></div></div>
+  <div class="card"><h2>Gasto por mes</h2><div class="chart" id="chMes"></div></div>
+  <div class="card"><h2>¿En qué se va el dinero?</h2><div class="donutwrap"><div class="chart" id="chCat"></div><div class="legend" id="lgCat"></div></div></div>
+  <div class="card"><h2>Rendimiento de combustible <span class="mut" style="text-transform:none;letter-spacing:0">km/L</span></h2><div class="chart" id="chRend"></div><p class="mut" style="margin-top:8px">Se calcula entre dos cargas con tanque lleno.</p></div>
+  <div class="card"><h2>Precio por litro</h2><div class="chart" id="chPrecio"></div></div>
+  <div class="card"><h2>Kilometraje recorrido por mes</h2><div class="chart" id="chKm"></div></div>
+</section>
+
+<!-- ============ DIAGNOSTICO ============ -->
+<section class="tab" id="t-diag">
+  <div class="notice err" id="noSerial" hidden>Este navegador no tiene acceso a Bluetooth serial. Abre la página en <b>Chrome para Android</b> desde https (GitHub Pages).</div>
+  <div class="card">
+    <h2>Escáner ELM327</h2>
+    <p class="mut" style="margin-bottom:12px">Empareja el escáner (OBDII, PIN 1234) en Ajustes → Bluetooth. Llave en ON o motor encendido.</p>
     <div class="row">
       <button class="pri" id="btnConn">Conectar escáner</button>
       <button id="btnDemo">Modo demo</button>
@@ -94,89 +258,96 @@ nav button.act{color:var(--acc)}
     </div>
     <p class="mut" id="elmInfo" style="margin-top:10px"></p>
   </div>
-
-  <div class="card">
-    <h2>Diagnóstico completo</h2>
-    <p class="mut" style="margin-bottom:12px">Lee VIN, testigo de falla, códigos activos/pendientes/permanentes, monitores de emisiones, voltaje y cuadro congelado. Se guarda en el historial.</p>
-    <button class="pri full" id="btnFull" disabled>Hacer diagnóstico completo</button>
+  <div class="seg" id="dseg">
+    <button class="act" data-p="res">Diagnóstico</button><button data-p="cod">Códigos</button><button data-p="viv">En vivo</button><button data-p="chq">Chequeo</button><button data-p="con">Consola</button>
   </div>
-
-  <div class="card" id="summary" hidden></div>
+  <div class="dpane act" id="p-res">
+    <div class="card">
+      <h2>Diagnóstico completo</h2>
+      <p class="mut" style="margin-bottom:12px">VIN, testigo de falla, códigos, monitores de emisiones, batería y cuadro congelado. Se guarda en la bitácora con el kilometraje actual.</p>
+      <button class="pri full" id="btnFull" disabled>Hacer diagnóstico completo</button>
+    </div>
+    <div class="card" id="summary" hidden></div>
+  </div>
+  <div class="dpane" id="p-cod">
+    <div class="card">
+      <h2>Códigos de falla</h2>
+      <div class="row"><button class="pri" id="btnDTC" disabled>Leer códigos</button><button class="dng" id="btnClear" disabled>Borrar códigos</button></div>
+      <div id="dtcOut"><p class="mut" style="margin-top:10px">Sin lectura todavía.</p></div>
+    </div>
+    <div class="card" id="ffCard" hidden><h2>Cuadro congelado (momento de la falla)</h2><div id="ffOut"></div></div>
+  </div>
+  <div class="dpane" id="p-viv">
+    <div class="notice">No mires la pantalla mientras manejas. Para pruebas en movimiento, que alguien más lea los datos.</div>
+    <div class="card">
+      <h2>Datos en vivo</h2>
+      <div class="row" style="margin-bottom:12px"><button class="pri" id="btnLive" disabled>Iniciar</button><span class="mut" id="liveRate" style="align-self:center"></span></div>
+      <div class="grid" id="tiles"></div>
+    </div>
+    <div class="card"><h2>Qué mostrar</h2><div id="pidSel"><p class="mut">Conecta el escáner para ver los sensores disponibles.</p></div></div>
+  </div>
+  <div class="dpane" id="p-chq">
+    <div class="card"><h2>Chequeo rápido</h2><button class="pri full" id="btnReady" disabled>Leer monitores y VIN</button><div id="readyOut" style="margin-top:12px"></div></div>
+  </div>
+  <div class="dpane" id="p-con"><div class="card"><h2>Consola</h2><pre id="log"></pre></div></div>
 </section>
 
-<!-- CODIGOS -->
-<section class="tab" id="t-codigos">
+<!-- ============ AJUSTES ============ -->
+<section class="tab" id="t-ajustes">
   <div class="card">
-    <h2>Códigos de falla</h2>
+    <h2>Vehículo</h2>
+    <div class="f"><label>Nombre</label><input id="sNombre" type="text" placeholder="Mi Passat"></div>
+    <div class="f2">
+      <div class="f"><label>Modelo</label><input id="sModelo" type="text" placeholder="Volkswagen Passat 2018"></div>
+      <div class="f"><label>Placas</label><input id="sPlacas" type="text" placeholder="ABC-123-D"></div>
+    </div>
+    <div class="f2">
+      <div class="f"><label>Kilometraje inicial</label><input id="sOdo" type="number" inputmode="numeric" placeholder="145650"></div>
+      <div class="f"><label>Capacidad del tanque (L)</label><input id="sTanque" type="number" inputmode="decimal" placeholder="70"></div>
+    </div>
+    <div class="f"><label>VIN</label><input id="sVin" type="text" placeholder="Se llena solo al hacer un diagnóstico"></div>
+    <button class="pri" id="sSave">Guardar vehículo</button>
+  </div>
+  <div class="card">
+    <h2>Recordatorios de servicio <a id="remAdd">+ Agregar</a></h2>
+    <p class="mut" style="margin-bottom:12px">Lo que ocurra primero: kilómetros o meses. Al registrar un servicio que lo incluya, se reinicia solo.</p>
+    <div id="remEdit"></div>
+    <button class="pri" id="remSave">Guardar recordatorios</button>
+  </div>
+  <div class="card">
+    <h2>Respaldo</h2>
+    <p class="mut" style="margin-bottom:12px">Tus datos y fotos viven solo en este teléfono. Exporta un respaldo de vez en cuando (por ejemplo a Drive o a tu SSD).</p>
     <div class="row">
-      <button class="pri" id="btnDTC" disabled>Leer códigos</button>
-      <button class="dng" id="btnClear" disabled>Borrar códigos</button>
+      <button id="bkExport"><svg class="i" viewBox="0 0 24 24" style="vertical-align:-4px;margin-right:6px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Exportar respaldo</button>
+      <button id="bkImport">Importar</button>
+      <input type="file" id="bkFile" accept="application/json,.json" hidden>
     </div>
-    <div id="dtcOut" style="margin-top:6px"><p class="mut" style="margin-top:10px">Sin lectura todavía.</p></div>
+    <p class="mut" id="bkInfo" style="margin-top:10px"></p>
   </div>
-  <div class="card" id="ffCard" hidden>
-    <h2>Cuadro congelado (momento de la falla)</h2>
-    <div id="ffOut"></div>
+  <div class="card">
+    <h2>Zona de peligro</h2>
+    <button class="dng" id="wipeAll">Borrar todos los datos</button>
   </div>
 </section>
-
-<!-- EN VIVO -->
-<section class="tab" id="t-vivo">
-  <div class="notice">No mires la pantalla mientras manejas. Para pruebas en movimiento, que alguien más lea los datos.</div>
-  <div class="card">
-    <h2>Datos en vivo</h2>
-    <div class="row" style="margin-bottom:12px">
-      <button class="pri" id="btnLive" disabled>Iniciar</button>
-      <span class="mut" id="liveRate" style="align-self:center"></span>
-    </div>
-    <div class="grid" id="tiles"></div>
-  </div>
-  <div class="card">
-    <h2>Qué mostrar</h2>
-    <div id="pidSel"></div>
-  </div>
-</section>
-
-<!-- VERIFICACION -->
-<section class="tab" id="t-verif">
-  <div class="card">
-    <h2>Chequeo rápido</h2>
-    <button class="pri full" id="btnReady" disabled>Leer monitores y VIN</button>
-    <div id="readyOut" style="margin-top:12px"></div>
-  </div>
-</section>
-
-<!-- HISTORIAL -->
-<section class="tab" id="t-hist">
-  <div class="card">
-    <h2>Historial</h2>
-    <p class="mut" style="margin-bottom:12px">Se guarda solo en este teléfono, en este navegador.</p>
-    <div class="row">
-      <button id="btnExport">Exportar JSON</button>
-      <button id="btnImport">Importar</button>
-      <button class="dng" id="btnWipe">Borrar historial</button>
-      <input type="file" id="fileImp" accept="application/json" hidden>
-    </div>
-    <div id="histOut"></div>
-  </div>
-  <div class="card">
-    <h2>Consola</h2>
-    <pre id="log"></pre>
-  </div>
-</section>
-
 </main>
 
-<nav>
-  <button class="act" data-t="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
-  <button data-t="codigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Códigos</button>
-  <button data-t="vivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>En vivo</button>
-  <button data-t="verif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>Chequeo</button>
-  <button data-t="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Historial</button>
+<nav id="nav">
+  <button class="act" data-t="inicio"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button data-t="bitacora"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Bitácora</button>
+  <button class="fab" id="fab" aria-label="Nuevo registro"><span><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button>
+  <button data-t="reportes"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Reportes</button>
+  <button data-t="diag"><svg class="i" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>OBD</button>
+  <button data-t="ajustes"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Ajustes</button>
 </nav>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="viewer" id="viewer"><img id="viewerImg" alt="Comprobante"><button id="viewerX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<input type="file" id="phInput" accept="image/*" multiple hidden>
 <div id="toast"></div>
 
 <script>
+
 /* ===== CORE (parsers, sin DOM) ===== */
 const hexBytes = h => (h.match(/../g) || []).map(x => parseInt(x, 16));
 
@@ -318,7 +489,6 @@ function dtcDesc(c){
   const sys = {P:'motor / transmisión',C:'chasis',B:'carrocería',U:'red de comunicación'}[c[0]];
   return (c[1] === '0' || c[1] === '2' ? 'Código genérico de ' : 'Código propio del fabricante, ') + sys + '. Sin descripción en la base local.';
 }
-/* ===== FIN CORE ===== */
 
 /* ===== Escáner real (Web Serial sobre Bluetooth RFCOMM) ===== */
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
@@ -397,39 +567,692 @@ class DemoELM {
   }
 }
 
-/* ===== App ===== */
+
+/* ===================== UTILIDADES ===================== */
 const $ = s => document.querySelector(s);
-let isCan = undefined, elm = null, connected = false, busy = false, supported = new Set(), liveOn = false, demo = false;
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const MXN = new Intl.NumberFormat('es-MX', {style:'currency', currency:'MXN', maximumFractionDigits:0});
+const MXN2 = new Intl.NumberFormat('es-MX', {style:'currency', currency:'MXN', minimumFractionDigits:2, maximumFractionDigits:2});
+const N0 = new Intl.NumberFormat('es-MX', {maximumFractionDigits:0});
+const N1 = new Intl.NumberFormat('es-MX', {minimumFractionDigits:1, maximumFractionDigits:1});
+const fmtKm = n => n == null || isNaN(n) ? '—' : N0.format(n) + ' km';
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESES_L = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const pad = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const fmtDate = s => { if (!s) return '—'; const d = parseD(s); return `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`; };
+const monthsBetween = (a, b) => { const x = parseD(a), y = b ? parseD(b) : new Date(); return (y.getFullYear()-x.getFullYear())*12 + (y.getMonth()-x.getMonth()) + (y.getDate()-x.getDate())/30.44; };
+const addMonths = (s, m) => { const d = parseD(s); d.setMonth(d.getMonth() + m); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; };
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
+
+/* ===================== ICONOS Y TIPOS ===================== */
+const IC = {
+  fuel:'<path d="M3 22V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17M2 22h14M6 8h6M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  service:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  receipt:'<path d="M4 2v20l3-2 2 2 3-2 3 2 2-2 3 2V2l-3 2-2-2-3 2-3-2-2 2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
+  tire:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21"/>',
+  drop:'<path d="M12 2.7l5.7 5.6a8 8 0 1 1-11.3 0z"/>',
+  road:'<path d="M4 21L8 3M20 21L16 3M12 5v2M12 11v2M12 17v2"/>',
+  parking:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>',
+  pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  gauge:'<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+  battery:'<rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/>',
+  tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01"/>',
+  oil:'<path d="M7 9h9l3-3 2 2-3 3v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z"/><path d="M9 9V6h4v3M3 13l2-1"/>',
+  filter:'<path d="M3 4h18l-7 8v6l-4 2v-8z"/>',
+  spark:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  brake:'<circle cx="12" cy="12" r="6"/><path d="M4.6 6a10 10 0 0 0 0 12M19.4 6a10 10 0 0 1 0 12"/>',
+  bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  car:'<path d="M5 17h14M3 17v-5l2-5h14l2 5v5M7 17v2M17 17v2M3 12h18M7 14.5h.01M17 14.5h.01"/>',
+  camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+  edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  cal:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+};
+const ico = (k, st='') => `<svg class="i" viewBox="0 0 24 24" ${st ? `style="${st}"` : ''}>${IC[k] || IC.tag}</svg>`;
+
+// Grupos de reporte (colores categóricos en orden fijo)
+const GRUPOS = {
+  combustible:{n:'Combustible', c:'var(--c1)', i:'fuel'},
+  servicio:{n:'Servicio', c:'var(--c2)', i:'service'},
+  reparacion:{n:'Reparaciones', c:'var(--c3)', i:'wrench'},
+  seguro:{n:'Seguro', c:'var(--c4)', i:'shield'},
+  tramites:{n:'Trámites', c:'var(--c5)', i:'doc'},
+  llantas:{n:'Llantas y frenos', c:'var(--c6)', i:'tire'},
+  uso:{n:'Lavado, estac. y casetas', c:'var(--c7)', i:'road'},
+  otros:{n:'Otros', c:'var(--c8)', i:'tag'},
+};
+const GASTO_CATS = {
+  seguro:{n:'Seguro', g:'seguro', i:'shield', rem:'seguro'},
+  verificacion:{n:'Verificación', g:'tramites', i:'doc', rem:'verif'},
+  refrendo:{n:'Refrendo / tenencia', g:'tramites', i:'doc', rem:'refrendo'},
+  multa:{n:'Multa / infracción', g:'tramites', i:'doc'},
+  llantas:{n:'Llantas', g:'llantas', i:'tire'},
+  lavado:{n:'Lavado / detallado', g:'uso', i:'drop'},
+  estacionamiento:{n:'Estacionamiento', g:'uso', i:'parking'},
+  casetas:{n:'Casetas', g:'uso', i:'road'},
+  accesorios:{n:'Accesorios', g:'otros', i:'tag'},
+  otro:{n:'Otro', g:'otros', i:'tag'},
+};
+const TIPOS = {
+  combustible:{n:'Combustible', c:'var(--c1)', i:'fuel'},
+  servicio:{n:'Servicio', c:'var(--c2)', i:'service'},
+  reparacion:{n:'Reparación', c:'var(--c3)', i:'wrench'},
+  gasto:{n:'Otro gasto', c:'var(--c4)', i:'receipt'},
+  km:{n:'Kilometraje', c:'#4b5d73', i:'gauge'},
+  diagnostico:{n:'Diagnóstico OBD', c:'var(--c7)', i:'pulse'},
+};
+function grupoDe(r){
+  if (r.tipo === 'combustible') return 'combustible';
+  if (r.tipo === 'servicio') return 'servicio';
+  if (r.tipo === 'reparacion') return 'reparacion';
+  if (r.tipo === 'gasto') return GASTO_CATS[r.cat]?.g || 'otros';
+  return null;
+}
+function iconoDe(r){ return r.tipo === 'gasto' ? (GASTO_CATS[r.cat]?.i || 'receipt') : TIPOS[r.tipo]?.i; }
+function colorDe(r){ return r.tipo === 'gasto' ? GRUPOS[grupoDe(r)].c : TIPOS[r.tipo]?.c; }
+function tituloDe(r){
+  if (r.tipo === 'combustible') return `Carga de ${r.litros ? N1.format(r.litros) + ' L' : 'combustible'}${r.lleno ? ' · lleno' : ''}`;
+  if (r.tipo === 'servicio') return r.desc || (r.incluye?.length ? r.incluye.map(id => remById(id)?.n).filter(Boolean).join(', ') : 'Servicio');
+  if (r.tipo === 'reparacion') return r.desc || 'Reparación';
+  if (r.tipo === 'gasto') return r.desc || GASTO_CATS[r.cat]?.n || 'Gasto';
+  if (r.tipo === 'km') return 'Lectura de odómetro';
+  if (r.tipo === 'diagnostico') { const d = r.diag || {}; const n = d.dtcs ? d.dtcs.stored.length + d.dtcs.pending.length + d.dtcs.permanent.length : 0; return d.borrado ? 'Borrado de códigos' : (n ? `Diagnóstico: ${n} código(s)` : 'Diagnóstico: sin códigos'); }
+  return 'Registro';
+}
+
+/* ===================== DATOS ===================== */
+const K = 'mipassat_v1';
+const DEF_RECS = [
+  {id:'aceite', n:'Cambio de aceite y filtro', i:'oil', km:10000, m:12},
+  {id:'mayor', n:'Servicio mayor', i:'service', km:30000, m:24},
+  {id:'aire', n:'Filtro de aire y de cabina', i:'filter', km:30000, m:24},
+  {id:'rotacion', n:'Rotación y balanceo', i:'tire', km:10000, m:12},
+  {id:'frenos', n:'Revisión de frenos', i:'brake', km:20000, m:12},
+  {id:'liqfrenos', n:'Líquido de frenos', i:'drop', km:null, m:24},
+  {id:'bujias', n:'Bujías', i:'spark', km:60000, m:null},
+  {id:'bateria', n:'Revisión de batería', i:'battery', km:null, m:12},
+  {id:'verif', n:'Verificación vehicular', i:'doc', km:null, m:12},
+  {id:'seguro', n:'Renovación del seguro', i:'shield', km:null, m:12},
+  {id:'refrendo', n:'Refrendo / tenencia', i:'doc', km:null, m:12},
+];
+let S = loadS();
+function loadS(){
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(K)); } catch(_){}
+  if (!s) s = {veh:{nombre:'Mi Passat', modelo:'Volkswagen Passat 2018', placas:'', odo:null, tanque:70, vin:''}, regs:[], recs:DEF_RECS.map(r => ({...r, ultKm:null, ultFecha:null, on:true}))};
+  s.veh ||= {nombre:'Mi Passat', modelo:'Volkswagen Passat 2018', placas:'', odo:null, tanque:70, vin:''};
+  s.regs ||= [];
+  s.recs ||= DEF_RECS.map(r => ({...r, ultKm:null, ultFecha:null, on:true}));
+  // migrar historial OBD de la versión anterior
+  try {
+    const old = JSON.parse(localStorage.getItem('obd_hist_v1') || '[]');
+    if (old.length && !s.migrated){
+      for (const e of old) if (e.type === 'completo' && !e.demo) s.regs.push({id:uid(), tipo:'diagnostico', fecha:e.ts.slice(0,10), km:null, diag:{vin:e.vin, mil:e.mil, dtcs:e.dtcs, readiness:e.readiness, extras:e.extras, freeze:e.freeze}, fotos:[]});
+      s.migrated = true;
+    }
+  } catch(_){}
+  return s;
+}
+function save(){ try { localStorage.setItem(K, JSON.stringify(S)); return true; } catch(e){ toast('No se pudo guardar: almacenamiento lleno'); return false; } }
+const remById = id => S.recs.find(r => r.id === id);
+function sortedRegs(){ return [...S.regs].sort((a,b) => (b.fecha + (b.ts||'')).localeCompare(a.fecha + (a.ts||'')) || ((b.km||0) - (a.km||0))); }
+function kmActual(){
+  let m = S.veh.odo || 0;
+  for (const r of S.regs) if (r.km && r.km > m) m = r.km;
+  return m || null;
+}
+function kmEn(fecha){ // km estimado a una fecha (último registro con km antes o en esa fecha)
+  let best = null;
+  for (const r of S.regs) if (r.km && r.fecha <= fecha && (!best || r.fecha > best.fecha || (r.fecha === best.fecha && r.km > best.km))) best = r;
+  return best?.km ?? null;
+}
+try { navigator.storage?.persist?.(); } catch(_){}
+
+/* ===================== FOTOS (IndexedDB) ===================== */
+const DB = {
+  db:null,
+  open(){ return this.db ? Promise.resolve(this.db) : new Promise((res, rej) => { const q = indexedDB.open('mipassat-fotos', 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onsuccess = () => res(this.db = q.result); q.onerror = () => rej(q.error); }); },
+  async tx(mode, fn){ const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('f', mode); const st = t.objectStore('f'); const r = fn(st); t.oncomplete = () => res(r?.result); t.onerror = () => rej(t.error); }); },
+  put(id, blob){ return this.tx('readwrite', s => s.put(blob, id)); },
+  get(id){ return this.tx('readonly', s => s.get(id)); },
+  del(id){ return this.tx('readwrite', s => s.delete(id)); },
+  async keys(){ return this.tx('readonly', s => s.getAllKeys()); },
+};
+const urlCache = new Map();
+async function photoURL(id){
+  if (urlCache.has(id)) return urlCache.get(id);
+  const b = await DB.get(id); if (!b) return null;
+  const u = URL.createObjectURL(b); urlCache.set(id, u); return u;
+}
+async function compress(file){
+  try {
+    const bmp = await createImageBitmap(file);
+    const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width*sc); c.height = Math.round(bmp.height*sc);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(r, 'image/jpeg', .82));
+  } catch(_) { return file; }
+}
+function viewPhoto(url){ $('#viewerImg').src = url; $('#viewer').classList.add('show'); }
+$('#viewerX').onclick = () => $('#viewer').classList.remove('show');
+$('#viewer').onclick = e => { if (e.target.id === 'viewer') $('#viewer').classList.remove('show'); };
+
+/* ===================== NAVEGACIÓN ===================== */
+let curTab = 'inicio';
+function go(t){
+  curTab = t;
+  $$('#nav button[data-t]').forEach(b => b.classList.toggle('act', b.dataset.t === t));
+  $$('section.tab').forEach(s => s.classList.toggle('act', s.id === 't-' + t));
+  window.scrollTo(0, 0);
+  render();
+}
+$$('#nav button[data-t]').forEach(b => b.onclick = () => go(b.dataset.t));
+$('#fab').onclick = () => openTypePicker();
+$('#obdChip').onclick = () => go('diag');
+function render(){
+  $('#vehName').textContent = S.veh.nombre || 'Mi Passat';
+  $('#hdrSub').textContent = (S.veh.modelo || 'Bitácora y diagnóstico') + (S.veh.placas ? ' · ' + S.veh.placas : '');
+  if (curTab === 'inicio') renderInicio();
+  else if (curTab === 'bitacora') renderBitacora();
+  else if (curTab === 'reportes') renderReportes();
+  else if (curTab === 'ajustes') renderAjustes();
+}
+
+/* ===================== RECORDATORIOS ===================== */
+function remStatus(r){
+  const cur = kmActual();
+  if (!r.ultKm && !r.ultFecha) return {p:null, txt:'Toca para registrar el último', cls:''};
+  let pk = null, pm = null, faltaKm = null, faltaM = null;
+  if (r.km && r.ultKm != null && cur != null){ pk = (cur - r.ultKm) / r.km; faltaKm = r.ultKm + r.km - cur; }
+  if (r.m && r.ultFecha){ const mm = monthsBetween(r.ultFecha); pm = mm / r.m; faltaM = r.m - mm; }
+  if (pk == null && pm == null) return {p:null, txt:'Falta registrar el km o la fecha del último', cls:''};
+  const p = Math.max(pk ?? 0, pm ?? 0);
+  const parts = [];
+  if (faltaKm != null) parts.push(faltaKm >= 0 ? `faltan ${fmtKm(faltaKm)}` : `pasado por ${fmtKm(-faltaKm)}`);
+  if (faltaM != null){ const d = Math.round(faltaM * 30.44); parts.push(d >= 0 ? (d > 60 ? `${Math.round(faltaM)} meses` : `${d} días`) : `vencido hace ${-d} días`); }
+  const proxF = r.m && r.ultFecha ? addMonths(r.ultFecha, r.m) : null;
+  return {p, txt: (p >= 1 ? 'Vencido · ' : '') + parts.join(' · '), cls: p >= 1 ? 'bad' : p >= .85 ? 'warn' : '', proxKm: r.km && r.ultKm != null ? r.ultKm + r.km : null, proxF};
+}
+function remRow(r){
+  const st = remStatus(r);
+  return `<div class="rem" data-rem="${r.id}">
+    <div class="ic" style="color:${st.cls === 'bad' ? 'var(--bad)' : st.cls === 'warn' ? 'var(--warn)' : '#9fd0ff'}">${ico(r.i)}</div>
+    <div class="b"><div class="t"><span>${esc(r.n)}</span>${st.p != null ? `<span class="pill ${st.cls || 'ok'}">${st.p >= 1 ? 'Vencido' : st.p >= .85 ? 'Pronto' : 'Al día'}</span>` : ''}</div>
+    <div class="mut">${esc(st.txt)}</div>
+    ${st.p != null ? `<div class="bar"><i class="${st.cls}" style="width:${Math.min(100, Math.max(3, st.p*100)).toFixed(0)}%"></i></div>` : ''}</div></div>`;
+}
+function bindRemRows(root){
+  root.querySelectorAll('[data-rem]').forEach(el => el.onclick = () => openRemSheet(el.dataset.rem));
+}
+function openRemSheet(id){
+  const r = remById(id); if (!r) return;
+  const st = remStatus(r);
+  openSheet(`<h3><span class="ic" style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--panel3);color:#9fd0ff">${ico(r.i)}</span>${esc(r.n)}</h3>
+    <div class="detail">
+      <div class="kv"><span>Intervalo</span><span>${[r.km ? 'cada ' + fmtKm(r.km) : '', r.m ? 'cada ' + r.m + ' meses' : ''].filter(Boolean).join(' o ')}</span></div>
+      <div class="kv"><span>Último</span><span>${r.ultFecha ? fmtDate(r.ultFecha) : '—'}${r.ultKm ? ' · ' + fmtKm(r.ultKm) : ''}</span></div>
+      <div class="kv"><span>Próximo</span><span>${[st.proxF ? fmtDate(st.proxF) : '', st.proxKm ? fmtKm(st.proxKm) : ''].filter(Boolean).join(' · ') || '—'}</span></div>
+    </div>
+    <p class="mut" style="margin:14px 0 10px">¿Ya lo hiciste? Registra la fecha y el km del último:</p>
+    <div class="f2"><div class="f"><label>Fecha</label><input type="date" id="rmF" value="${r.ultFecha || todayStr()}"></div><div class="f"><label>Kilometraje</label><input type="number" inputmode="numeric" id="rmK" value="${r.ultKm ?? kmActual() ?? ''}"></div></div>
+    <div class="row"><button class="pri" id="rmOk">Guardar</button><button id="rmSvc">Registrar como servicio con costo</button></div>`);
+  $('#rmOk').onclick = () => { r.ultFecha = $('#rmF').value || null; r.ultKm = num($('#rmK').value); save(); closeSheet(); render(); toast('Recordatorio actualizado'); };
+  $('#rmSvc').onclick = () => { closeSheet(); setTimeout(() => openForm('servicio', null, {incluye:[r.id]}), 260); };
+}
+
+/* ===================== INICIO ===================== */
+function rendimientos(){
+  const f = S.regs.filter(r => r.tipo === 'combustible' && r.km && r.litros).sort((a,b) => a.km - b.km);
+  const out = []; let lastFull = null, acc = 0;
+  for (const r of f){
+    if (lastFull) acc += r.litros;
+    if (r.lleno){
+      if (lastFull && acc > 0 && r.km > lastFull.km){ const kml = (r.km - lastFull.km) / acc; if (kml > 2 && kml < 40) out.push({fecha:r.fecha, kml, km:r.km - lastFull.km, l:acc}); }
+      lastFull = r; acc = 0;
+    }
+  }
+  return out;
+}
+function monthKey(s){ return s.slice(0, 7); }
+function sumMonto(list){ return list.reduce((a, r) => a + (r.monto || 0), 0); }
+function renderInicio(){
+  const cur = kmActual();
+  const now = new Date(); const mk = `${now.getFullYear()}-${pad(now.getMonth()+1)}`; const yk = String(now.getFullYear());
+  const mes = S.regs.filter(r => r.fecha.startsWith(mk)); const anio = S.regs.filter(r => r.fecha.startsWith(yk));
+  const rend = rendimientos(); const ult = rend.slice(-5); const kmlAvg = ult.length ? ult.reduce((a,b) => a + b.kml, 0) / ult.length : null;
+  // costo por km en el año
+  const kmsAnio = S.regs.filter(r => r.km && r.fecha.startsWith(yk)).map(r => r.km);
+  const kmIni = kmEn(`${yk}-01-01`) ?? (kmsAnio.length ? Math.min(...kmsAnio) : null);
+  const recorrido = cur && kmIni ? cur - kmIni : null;
+  const cpk = recorrido > 0 ? sumMonto(anio) / recorrido : null;
+  const lastFuel = sortedRegs().find(r => r.tipo === 'combustible' && r.precioL);
+  const recs = S.recs.filter(r => r.on).map(r => ({r, st:remStatus(r)})).sort((a,b) => (b.st.p ?? -1) - (a.st.p ?? -1));
+  const pend = recs.filter(x => x.st.p != null && x.st.p >= .85).length;
+  const sinConf = recs.filter(x => x.st.p == null).length;
+  const last = sortedRegs().slice(0, 6);
+
+  $('#t-inicio').innerHTML = `
+  <div class="hero">
+    <svg class="car" viewBox="0 0 24 24" fill="none" stroke="#9fd0ff" stroke-width="1.2">${IC.car}</svg>
+    <div class="lbl">Odómetro</div>
+    <div class="odo">${cur ? N0.format(cur) : '—'}<span>km</span></div>
+    <div class="meta"><span class="pill">${ico('cal','width:14px;height:14px')} ${isoWeek(now)}</span>${pend ? `<span class="pill" style="color:var(--warn)">${ico('bell','width:14px;height:14px')} ${pend} servicio(s) por atender</span>` : ''}${lastFuel ? `<span class="pill">${ico('fuel','width:14px;height:14px')} ${MXN2.format(lastFuel.precioL)}/L</span>` : ''}</div>
+    <div class="quick">
+      ${['combustible','servicio','reparacion','gasto'].map(t => `<button data-new="${t}"><span class="ic" style="background:${TIPOS[t].c}">${ico(TIPOS[t].i)}</span>${t === 'gasto' ? 'Gasto' : TIPOS[t].n}</button>`).join('')}
+    </div>
+  </div>
+  ${!S.veh.odo ? `<div class="card" style="border-color:#2d4a69"><h2>Empecemos</h2><p style="margin-bottom:10px">Escribe el kilometraje actual del tablero para arrancar la bitácora.</p><div class="row"><input id="odoFirst" type="number" inputmode="numeric" placeholder="Ej. 145650" style="flex:1;min-width:140px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px"><button class="pri" id="odoFirstOk">Guardar</button></div></div>` : ''}
+  <div class="stats">
+    ${stat('cash','var(--c1)','Gasto este mes', MXN.format(sumMonto(mes)), `${mes.filter(r => r.monto).length} registro(s)`)}
+    ${stat('chart','var(--c2)','Gasto ' + yk, MXN.format(sumMonto(anio)), recorrido > 0 ? fmtKm(recorrido) + ' recorridos' : 'en el año')}
+    ${stat('fuel','var(--c3)','Rendimiento', kmlAvg ? N1.format(kmlAvg) + ' km/L' : '—', kmlAvg ? `prom. últimas ${ult.length} cargas` : 'registra 2 cargas con tanque lleno')}
+    ${stat('gauge','var(--c7)','Costo por km', cpk ? MXN2.format(cpk) : '—', 'todo incluido, ' + yk)}
+  </div>
+  <div class="card"><h2>Próximos servicios <a data-goto="ajustes">Configurar</a></h2>
+    ${recs.slice(0, 4).map(x => remRow(x.r)).join('')}
+    ${sinConf > 2 ? `<p class="mut" style="margin-top:8px">Tienes ${sinConf} recordatorios sin fecha del último servicio. Tócalos para configurarlos.</p>` : ''}
+  </div>
+  <div class="card"><h2>Gasto últimos 6 meses <a data-goto="reportes">Ver reportes</a></h2><div class="chart" id="chMini"></div></div>
+  <div class="card"><h2>Últimos registros <a data-goto="bitacora">Ver todo</a></h2>${last.length ? last.map(recRow).join('') : emptyHTML('Aún no hay registros', 'Toca el botón + para agregar tu primera carga de combustible o servicio.')}</div>`;
+  $$('#t-inicio [data-new]').forEach(b => b.onclick = () => openForm(b.dataset.new));
+  $$('#t-inicio [data-goto]').forEach(a => a.onclick = () => go(a.dataset.goto));
+  bindRemRows($('#t-inicio')); bindRecRows($('#t-inicio'));
+  const ok = $('#odoFirstOk'); if (ok) ok.onclick = () => { const v = num($('#odoFirst').value); if (!v) return toast('Escribe el kilometraje'); S.veh.odo = v; S.regs.push({id:uid(), tipo:'km', fecha:todayStr(), km:v, fotos:[], ts:new Date().toISOString()}); save(); render(); toast('Listo, bitácora iniciada'); };
+  // mini chart
+  const months = lastMonths(6);
+  barChart($('#chMini'), months.map(m => ({label:MESES[m.m], full:`${MESES_L[m.m]} ${m.y}`, value:sumMonto(S.regs.filter(r => r.fecha.startsWith(m.k)))})), {h:150, fmt:MXN.format});
+}
+function stat(i, c, l, v, s){ return `<div class="stat"><div class="ic" style="background:color-mix(in srgb, ${c} 22%, transparent);color:${c}">${ico(i)}</div><div style="min-width:0"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div></div>`; }
+function emptyHTML(t, s){ return `<div class="empty">${ico('receipt')}<div style="font-weight:600;color:var(--tx)">${t}</div><div class="mut">${s}</div></div>`; }
+function lastMonths(n){ const out = []; const d = new Date(); d.setDate(1); for (let i = n-1; i >= 0; i--){ const x = new Date(d.getFullYear(), d.getMonth() - i, 1); out.push({y:x.getFullYear(), m:x.getMonth(), k:`${x.getFullYear()}-${pad(x.getMonth()+1)}`}); } return out; }
+
+function recRow(r){
+  const sub = [fmtDate(r.fecha), r.km ? fmtKm(r.km) : null, r.fotos?.length ? `${ico('camera','width:13px;height:13px;vertical-align:-2px')} ${r.fotos.length}` : null].filter(Boolean).join(' · ');
+  const right = r.monto ? `${MXN.format(r.monto)}${r.tipo === 'combustible' && r.precioL ? `<small>${MXN2.format(r.precioL)}/L</small>` : ''}` : (r.tipo === 'diagnostico' ? `<span class="pill ${(r.diag?.dtcs && (r.diag.dtcs.stored.length + r.diag.dtcs.pending.length)) ? 'warn' : 'ok'}">${r.diag?.borrado ? 'Borrado' : (r.diag?.dtcs && (r.diag.dtcs.stored.length + r.diag.dtcs.pending.length)) ? 'Revisar' : 'OK'}</span>` : '');
+  return `<div class="rec" data-id="${r.id}"><div class="ic" style="background:${colorDe(r)}">${ico(iconoDe(r))}</div><div class="b"><div class="t">${esc(tituloDe(r))}</div><div class="mut">${sub}</div></div><div class="m">${right}</div></div>`;
+}
+function bindRecRows(root){ root.querySelectorAll('.rec[data-id]').forEach(el => el.onclick = () => openDetail(el.dataset.id)); }
+
+/* ===================== BITÁCORA ===================== */
+let calY = new Date().getFullYear(), calM = new Date().getMonth(), calSel = null, typeFilter = 'todos';
+$('#calPrev').onclick = () => { calM--; if (calM < 0){ calM = 11; calY--; } calSel = null; renderBitacora(); };
+$('#calNext').onclick = () => { calM++; if (calM > 11){ calM = 0; calY++; } calSel = null; renderBitacora(); };
+function renderBitacora(){
+  $('#calTitle').textContent = `${MESES_L[calM]} ${calY}`;
+  const byDay = {}; for (const r of S.regs) (byDay[r.fecha] ||= []).push(r);
+  const first = new Date(calY, calM, 1); const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+  const today = todayStr();
+  let h = '<div class="wd">Sem</div>' + ['L','M','M','J','V','S','D'].map(d => `<div class="wd">${d}</div>`).join('');
+  const d = new Date(start);
+  for (let w = 0; w < 6; w++){
+    if (w > 0 && d.getMonth() !== calM && d > first) break;
+    h += `<div class="wk">${isoWeek(d).slice(1,3)}</div>`;
+    for (let i = 0; i < 7; i++){
+      const k = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+      const regs = byDay[k] || []; const tipos = [...new Set(regs.map(r => colorDe(r)))].slice(0, 3);
+      h += `<div class="d ${d.getMonth() !== calM ? 'out' : ''} ${k === today ? 'today' : ''} ${k === calSel ? 'sel' : ''}" data-day="${k}">${d.getDate()}<span class="dots">${tipos.map(c => `<i style="background:${c}"></i>`).join('')}</span></div>`;
+      d.setDate(d.getDate() + 1);
+    }
+  }
+  $('#cal').innerHTML = h;
+  $$('#cal [data-day]').forEach(el => el.onclick = () => { calSel = calSel === el.dataset.day ? null : el.dataset.day; renderBitacora(); });
+  // chips
+  const chips = [['todos','Todos',null], ...Object.entries(TIPOS).map(([k,t]) => [k, t.n, t.c])];
+  $('#typeChips').innerHTML = chips.map(([k,n,c]) => `<button class="chip ${typeFilter === k ? 'act' : ''}" data-tf="${k}">${c ? `<span class="sw" style="background:${c}"></span>` : ''}${n}</button>`).join('');
+  $$('#typeChips [data-tf]').forEach(b => b.onclick = () => { typeFilter = b.dataset.tf; renderBitacora(); });
+  // lista
+  let list = sortedRegs();
+  if (typeFilter !== 'todos') list = list.filter(r => r.tipo === typeFilter);
+  if (calSel) list = list.filter(r => r.fecha === calSel);
+  else list = list.filter(r => r.fecha.startsWith(`${calY}-${pad(calM+1)}`));
+  let out = calSel ? `<h2>${fmtDate(calSel)} <a id="clrSel">Ver todos</a></h2>` : '<h2>Registros</h2>';
+  if (!list.length) out += emptyHTML(calSel ? 'Sin registros este día' : 'Sin registros este mes', 'Usa el botón + para agregar uno, o cambia de mes con las flechas.');
+  else {
+    let lastM = '';
+    for (const r of list){
+      const mk = monthKey(r.fecha);
+      if (mk !== lastM && !calSel){ const [y,m] = mk.split('-').map(Number); const tot = sumMonto(list.filter(x => monthKey(x.fecha) === mk)); out += `<div class="monthhead"><span>${MESES_L[m-1]} ${y}</span><span class="num">${tot ? MXN.format(tot) : ''}</span></div>`; lastM = mk; }
+      out += recRow(r);
+    }
+  }
+  $('#recList').innerHTML = out;
+  const c = $('#clrSel'); if (c) c.onclick = () => { calSel = null; renderBitacora(); };
+  bindRecRows($('#recList'));
+}
+
+/* ===================== FORMULARIOS ===================== */
+function openSheet(html){ $('#sheetBody').innerHTML = html; $('#sheet').scrollTop = 0; $('#backdrop').classList.add('show'); $('#sheet').classList.add('show'); }
+function closeSheet(){ $('#backdrop').classList.remove('show'); $('#sheet').classList.remove('show'); pendingPhotos.forEach(p => URL.revokeObjectURL(p.url)); pendingPhotos = []; }
+$('#backdrop').onclick = closeSheet;
+function openTypePicker(){
+  openSheet(`<h3>Nuevo registro</h3><div class="types">${Object.entries(TIPOS).filter(([k]) => k !== 'diagnostico').map(([k,t]) => `<button data-nt="${k}"><span class="ic" style="background:${t.c}">${ico(t.i)}</span>${t.n}</button>`).join('')}<button data-nt="obd"><span class="ic" style="background:${TIPOS.diagnostico.c}">${ico('pulse')}</span>Diagnóstico OBD</button></div>`);
+  $$('#sheetBody [data-nt]').forEach(b => b.onclick = () => { const t = b.dataset.nt; closeSheet(); if (t === 'obd'){ go('diag'); return; } setTimeout(() => openForm(t), 230); });
+}
+let pendingPhotos = [], removedPhotos = [], keptPhotos = [];
+function openForm(tipo, id, preset){
+  const r = id ? S.regs.find(x => x.id === id) : {tipo, fecha:todayStr(), km:null, fotos:[], ...(preset || {})};
+  const t = TIPOS[tipo]; const cur = kmActual();
+  keptPhotos = [...(r.fotos || [])]; pendingPhotos = []; removedPhotos = [];
+  const kmField = `<div class="f"><label>Kilometraje ${tipo === 'gasto' ? '(opcional)' : ''}</label><input name="km" type="number" inputmode="numeric" value="${r.km ?? ''}" placeholder="${cur ? N0.format(cur) : 'Ej. 145650'}"><div class="hint">${cur ? 'Último registrado: ' + fmtKm(cur) : ''}</div></div>`;
+  const fecha = `<div class="f"><label>Fecha</label><input name="fecha" type="date" value="${r.fecha}" required></div>`;
+  let body = '';
+  if (tipo === 'combustible'){
+    body = `<div class="f2">${fecha}${kmField}</div>
+    <div class="f3"><div class="f"><label>Litros</label><input name="litros" type="number" step="0.01" inputmode="decimal" value="${r.litros ?? ''}"></div><div class="f"><label>$ por litro</label><input name="precioL" type="number" step="0.01" inputmode="decimal" value="${r.precioL ?? ''}"></div><div class="f"><label>Total $</label><input name="monto" type="number" step="0.01" inputmode="decimal" value="${r.monto ?? ''}"></div></div>
+    <p class="mut" style="margin:-4px 0 12px">Llena dos y el tercero se calcula solo.</p>
+    <label class="tog"><input type="checkbox" name="lleno" ${r.lleno ?? true ? 'checked' : ''}> Tanque lleno <span class="mut">(necesario para calcular rendimiento)</span></label>
+    <div class="f2"><div class="f"><label>Tipo</label><select name="gas">${['Magna (regular)','Premium','Diésel'].map(g => `<option ${r.gas === g ? 'selected' : ''}>${g}</option>`).join('')}</select></div><div class="f"><label>Gasolinera</label><input name="lugar" type="text" value="${esc(r.lugar || '')}" placeholder="Ej. Pemex Av. Acueducto"></div></div>`;
+  } else if (tipo === 'servicio'){
+    body = `<div class="f2">${fecha}${kmField}</div>
+    <div class="f"><label>¿Qué incluyó? <span class="mut">(reinicia el recordatorio)</span></label><div class="selchips">${S.recs.filter(x => x.on).map(x => `<label><input type="checkbox" name="incluye" value="${x.id}" ${r.incluye?.includes(x.id) ? 'checked' : ''}>${esc(x.n)}</label>`).join('')}</div></div>
+    <div class="f"><label>Descripción</label><input name="desc" type="text" value="${esc(r.desc || '')}" placeholder="Ej. Servicio de 150,000 km"></div>
+    <div class="f2"><div class="f"><label>Costo total $</label><input name="monto" type="number" step="0.01" inputmode="decimal" value="${r.monto ?? ''}"></div><div class="f"><label>Taller / agencia</label><input name="lugar" type="text" value="${esc(r.lugar || '')}"></div></div>`;
+  } else if (tipo === 'reparacion'){
+    body = `<div class="f2">${fecha}${kmField}</div>
+    <div class="f"><label>¿Qué se reparó?</label><input name="desc" type="text" value="${esc(r.desc || '')}" placeholder="Ej. Cambio de bomba de agua"></div>
+    <div class="f2"><div class="f"><label>Costo total $</label><input name="monto" type="number" step="0.01" inputmode="decimal" value="${r.monto ?? ''}"></div><div class="f"><label>Taller</label><input name="lugar" type="text" value="${esc(r.lugar || '')}"></div></div>
+    <div class="f2"><div class="f"><label>Garantía hasta</label><input name="garantia" type="date" value="${r.garantia || ''}"></div><div class="f"><label>Código OBD relacionado</label><input name="dtc" type="text" value="${esc(r.dtc || '')}" placeholder="Ej. P0171"></div></div>`;
+  } else if (tipo === 'gasto'){
+    body = `<div class="f"><label>Categoría</label><div class="selchips">${Object.entries(GASTO_CATS).map(([k,c]) => `<label><input type="radio" name="cat" value="${k}" ${(r.cat || 'lavado') === k ? 'checked' : ''}>${c.n}</label>`).join('')}</div></div>
+    <div class="f2">${fecha}<div class="f"><label>Monto $</label><input name="monto" type="number" step="0.01" inputmode="decimal" value="${r.monto ?? ''}"></div></div>
+    <div class="f"><label>Descripción</label><input name="desc" type="text" value="${esc(r.desc || '')}" placeholder="Opcional"></div>${kmField}`;
+  } else if (tipo === 'km'){
+    body = `<div class="f2">${fecha}${kmField}</div>`;
+  } else if (tipo === 'diagnostico'){
+    body = `<div class="f2">${fecha}${kmField}</div>`;
+  }
+  const photos = tipo === 'km' || tipo === 'diagnostico' ? '' : `<div class="f"><label>Comprobantes y fotos</label><div class="photos" id="phList"></div></div>`;
+  openSheet(`<h3><span class="ic" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:${t.c};color:#fff">${ico(t.i)}</span>${id ? 'Editar' : 'Nuevo'}: ${t.n}</h3>
+    <form id="frm">${body}${photos}<div class="f"><label>Notas</label><textarea name="notas" placeholder="Opcional">${esc(r.notas || '')}</textarea></div>
+    <div class="row"><button class="pri" type="submit" style="flex:1">Guardar</button><button type="button" id="frmCancel">Cancelar</button></div></form>`);
+  renderPhotoList();
+  const f = $('#frm');
+  if (tipo === 'combustible'){
+    const L = f.litros, P = f.precioL, T = f.monto; let lastEdited = [];
+    const upd = e => { lastEdited = [e.target.name, ...lastEdited.filter(x => x !== e.target.name)].slice(0, 2);
+      const l = num(L.value), p = num(P.value), tt = num(T.value);
+      const tgt = ['litros','precioL','monto'].find(x => !lastEdited.includes(x));
+      if (tgt === 'monto' && l && p) T.value = (l*p).toFixed(2);
+      else if (tgt === 'litros' && p && tt) L.value = (tt/p).toFixed(2);
+      else if (tgt === 'precioL' && l && tt) P.value = (tt/l).toFixed(2); };
+    [L,P,T].forEach(x => x.addEventListener('input', upd));
+  }
+  $('#frmCancel').onclick = closeSheet;
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    const fd = new FormData(f);
+    const o = id ? r : {id:uid(), tipo, ts:new Date().toISOString()};
+    o.fecha = fd.get('fecha') || todayStr();
+    o.km = num(fd.get('km'));
+    for (const k of ['litros','precioL','monto']) if (fd.has(k)) o[k] = num(fd.get(k));
+    for (const k of ['desc','lugar','gas','notas','garantia','dtc','cat']) if (fd.has(k)) o[k] = (fd.get(k) || '').trim() || undefined;
+    if (tipo === 'combustible') o.lleno = !!fd.get('lleno');
+    if (tipo === 'servicio') o.incluye = fd.getAll('incluye');
+    if (tipo === 'km' && !o.km) return toast('Escribe el kilometraje');
+    if (tipo === 'combustible' && !o.litros && !o.monto) return toast('Escribe litros o monto');
+    if (tipo === 'combustible' && !o.km) return toast('Escribe el kilometraje: se usa para calcular el rendimiento');
+    if (o.dtc) o.dtc = o.dtc.toUpperCase();
+    const prev = kmActual();
+    if (o.km && prev && o.km < prev - 5000 && !confirm(`El kilometraje ${fmtKm(o.km)} es mucho menor que el último (${fmtKm(prev)}). ¿Guardar de todos modos?`)) return;
+    for (const p of pendingPhotos){ const pid = uid(); try { await DB.put(pid, p.blob); keptPhotos.push(pid); } catch(e){ toast('No se pudo guardar una foto'); } }
+    for (const pid of removedPhotos){ try { await DB.del(pid); } catch(_){} }
+    o.fotos = keptPhotos;
+    if (!id) S.regs.push(o);
+    // reiniciar recordatorios
+    const remIds = [...(o.incluye || []), ...(tipo === 'gasto' && GASTO_CATS[o.cat]?.rem ? [GASTO_CATS[o.cat].rem] : [])];
+    for (const rid of remIds){ const rr = remById(rid); if (rr && (!rr.ultFecha || o.fecha >= rr.ultFecha)){ rr.ultFecha = o.fecha; if (o.km) rr.ultKm = o.km; } }
+    if (o.km && !S.veh.odo) S.veh.odo = o.km;
+    save(); pendingPhotos = []; closeSheet(); render(); toast(id ? 'Registro actualizado' : 'Registro guardado');
+  };
+}
+async function renderPhotoList(){
+  const el = $('#phList'); if (!el) return;
+  let h = '';
+  for (const pid of keptPhotos){ const u = await photoURL(pid); h += `<div class="ph" style="background-image:url('${u}')" data-v="${u}"><span class="x" data-rm="${pid}">×</span></div>`; }
+  for (const p of pendingPhotos) h += `<div class="ph" style="background-image:url('${p.url}')" data-v="${p.url}"><span class="x" data-rmp="${p.url}">×</span></div>`;
+  h += `<div class="ph add" id="phAdd">${ico('camera')}</div>`;
+  el.innerHTML = h;
+  $('#phAdd').onclick = () => $('#phInput').click();
+  el.querySelectorAll('[data-v]').forEach(x => x.onclick = e => { if (e.target.classList.contains('x')) return; viewPhoto(x.dataset.v); });
+  el.querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { removedPhotos.push(x.dataset.rm); keptPhotos = keptPhotos.filter(k => k !== x.dataset.rm); renderPhotoList(); });
+  el.querySelectorAll('[data-rmp]').forEach(x => x.onclick = () => { pendingPhotos = pendingPhotos.filter(p => p.url !== x.dataset.rmp); renderPhotoList(); });
+}
+$('#phInput').onchange = async ev => {
+  for (const f of ev.target.files){ const b = await compress(f); pendingPhotos.push({blob:b, url:URL.createObjectURL(b)}); }
+  ev.target.value = ''; renderPhotoList();
+};
+
+/* ===================== DETALLE ===================== */
+async function openDetail(id){
+  const r = S.regs.find(x => x.id === id); if (!r) return;
+  const t = TIPOS[r.tipo];
+  const kv = (k, v) => v == null || v === '' ? '' : `<div class="kv"><span>${k}</span><span>${v}</span></div>`;
+  let h = `<h3><span class="ic" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:${colorDe(r)};color:#fff">${ico(iconoDe(r))}</span>${esc(tituloDe(r))}</h3><div class="detail">`;
+  h += kv('Fecha', `${fmtDate(r.fecha)} · ${isoWeek(parseD(r.fecha))}`) + kv('Kilometraje', r.km ? fmtKm(r.km) : null);
+  if (r.tipo === 'combustible') h += kv('Litros', r.litros ? N1.format(r.litros) + ' L' : null) + kv('Precio por litro', r.precioL ? MXN2.format(r.precioL) : null) + kv('Tanque lleno', r.lleno ? 'Sí' : 'No') + kv('Tipo', esc(r.gas)) + kv('Gasolinera', esc(r.lugar));
+  if (r.tipo === 'combustible'){ const rd = rendimientos().find(x => x.fecha === r.fecha && Math.abs(x.km) > 0); if (rd) h += kv('Rendimiento de este tanque', `${N1.format(rd.kml)} km/L (${fmtKm(rd.km)})`); }
+  if (r.tipo === 'servicio') h += kv('Incluyó', (r.incluye || []).map(x => esc(remById(x)?.n)).join(', ')) + kv('Taller', esc(r.lugar));
+  if (r.tipo === 'reparacion') h += kv('Taller', esc(r.lugar)) + kv('Garantía hasta', r.garantia ? fmtDate(r.garantia) + (r.garantia >= todayStr() ? ' <span class="pill ok">vigente</span>' : ' <span class="pill">vencida</span>') : null) + kv('Código OBD', esc(r.dtc));
+  if (r.tipo === 'gasto') h += kv('Categoría', GASTO_CATS[r.cat]?.n);
+  if (r.monto) h += kv('Monto', `<b style="font-size:17px">${MXN2.format(r.monto)}</b>`);
+  if (r.notas) h += kv('Notas', esc(r.notas));
+  h += '</div>';
+  if (r.tipo === 'diagnostico' && r.diag){
+    const d = r.diag; const all = d.dtcs ? [...d.dtcs.stored.map(c => [c,'Activo','bad']), ...d.dtcs.pending.map(c => [c,'Pendiente','warn']), ...d.dtcs.permanent.map(c => [c,'Permanente','bad'])] : [];
+    h += `<div style="margin-top:12px">${d.mil != null ? `<p style="margin-bottom:8px">${d.mil ? '<span class="pill warn">Testigo encendido</span>' : '<span class="pill ok">Testigo apagado</span>'} ${d.readiness ? (d.readiness.every(m => m[1]) ? '<span class="pill ok">Monitores listos</span>' : `<span class="pill warn">${d.readiness.filter(m => !m[1]).length} monitor(es) incompletos</span>`) : ''}</p>` : ''}
+      ${all.map(([c,l,k]) => `<div class="dtc"><span class="pill ${k} k">${l}</span><b>${c}</b><div class="mut" style="margin-top:4px">${esc(dtcDesc(c))}</div></div>`).join('') || (d.dtcs ? '<p><span class="pill ok">Sin códigos</span></p>' : '')}
+      ${d.vin ? `<div class="kv"><span class="mut">VIN</span><span style="font-family:ui-monospace,monospace">${esc(d.vin)}</span></div>` : ''}
+      ${(d.extras || []).map(([k,v]) => `<div class="kv"><span class="mut">${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}</div>`;
+  }
+  if (r.fotos?.length){ h += `<div class="f" style="margin-top:14px"><label>Comprobantes</label><div class="photos">`; for (const pid of r.fotos){ const u = await photoURL(pid); if (u) h += `<div class="ph" style="background-image:url('${u}')" data-v="${u}"></div>`; } h += '</div></div>'; }
+  h += `<div class="row" style="margin-top:16px"><button class="pri" id="dEdit" style="flex:1">${ico('edit','width:16px;height:16px;vertical-align:-3px;margin-right:6px')}Editar</button><button class="dng" id="dDel">${ico('trash','width:16px;height:16px;vertical-align:-3px')}</button></div>`;
+  openSheet(h);
+  $$('#sheetBody [data-v]').forEach(x => x.onclick = () => viewPhoto(x.dataset.v));
+  $('#dEdit').onclick = () => { closeSheet(); setTimeout(() => openForm(r.tipo, r.id), 230); };
+  $('#dDel').onclick = async () => {
+    if (!confirm('¿Eliminar este registro y sus fotos? No se puede deshacer.')) return;
+    for (const pid of r.fotos || []) try { await DB.del(pid); } catch(_){}
+    S.regs = S.regs.filter(x => x.id !== r.id); save(); closeSheet(); render(); toast('Registro eliminado');
+  };
+}
+
+/* ===================== GRÁFICAS (SVG propio) ===================== */
+function tipFor(wrap){ let t = wrap.querySelector('.tip'); if (!t){ t = document.createElement('div'); t.className = 'tip'; wrap.appendChild(t); } return t; }
+function showTip(wrap, x, y, html){ const t = tipFor(wrap); t.innerHTML = html; t.style.left = Math.max(60, Math.min(wrap.clientWidth - 60, x)) + 'px'; t.style.top = y + 'px'; t.style.opacity = 1; }
+function hideTip(wrap){ const t = wrap.querySelector('.tip'); if (t) t.style.opacity = 0; }
+function niceMax(v){ if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+const shortMoney = v => v >= 1000 ? '$' + N0.format(v/1000) + 'k' : '$' + N0.format(v);
+function barChart(wrap, data, o = {}){
+  if (!wrap) return;
+  const W = Math.max(280, wrap.clientWidth || 320), H = o.h || 190, padL = 44, padB = 24, padT = 12;
+  const max = niceMax(Math.max(...data.map(d => d.value), 0));
+  if (!data.some(d => d.value > 0)){ wrap.innerHTML = `<div class="empty" style="padding:18px">${ico('chart')}<div class="mut">Aún no hay datos en este periodo.</div></div>`; return; }
+  const iw = W - padL - 6, ih = H - padB - padT, step = iw / data.length, bw = Math.min(34, step * .62);
+  const color = o.color || 'var(--c1)';
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}">`;
+  for (let i = 0; i <= 4; i++){ const v = max * i / 4, y = padT + ih - ih * i / 4; s += `<line x1="${padL}" x2="${W-6}" y1="${y}" y2="${y}" stroke="#243040" ${i ? 'stroke-dasharray="2 4"' : ''}/><text x="${padL-8}" y="${y+4}" fill="#8a9bb0" font-size="11" text-anchor="end">${(o.axis || shortMoney)(v)}</text>`; }
+  data.forEach((d, i) => {
+    const x = padL + step * i + (step - bw) / 2, h = Math.max(d.value > 0 ? 2 : 0, ih * d.value / max), y = padT + ih - h, r = Math.min(4, bw/2, h);
+    if (h > 0) s += `<path d="M${x},${padT+ih} V${y+r} Q${x},${y} ${x+r},${y} H${x+bw-r} Q${x+bw},${y} ${x+bw},${y+r} V${padT+ih} Z" fill="${color}"/>`;
+    s += `<text x="${x + bw/2}" y="${H-6}" fill="#8a9bb0" font-size="11" text-anchor="middle">${d.label}</text>`;
+    s += `<rect x="${padL + step*i}" y="${padT}" width="${step}" height="${ih}" fill="transparent" data-i="${i}" style="cursor:pointer"/>`;
+  });
+  wrap.innerHTML = s + '</svg>';
+  wrap.querySelectorAll('rect[data-i]').forEach(rc => {
+    const i = +rc.dataset.i, d = data[i];
+    const sh = () => { const x = padL + step*i + step/2, y = padT + ih - ih * d.value / max; showTip(wrap, x * wrap.clientWidth / W, y, `${d.full || d.label}<b>${(o.fmt || MXN.format)(d.value)}</b>`); };
+    rc.addEventListener('pointerenter', sh); rc.addEventListener('click', sh); rc.addEventListener('pointerleave', () => hideTip(wrap));
+  });
+}
+function lineChart(wrap, pts, o = {}){
+  if (!wrap) return;
+  if (pts.length < 2){ wrap.innerHTML = `<div class="empty" style="padding:18px">${ico('chart')}<div class="mut">${o.empty || 'Se necesitan al menos 2 datos.'}</div></div>`; return; }
+  const W = Math.max(280, wrap.clientWidth || 320), H = o.h || 180, padL = 44, padB = 24, padT = 14;
+  const ys = pts.map(p => p.y); let mn = Math.min(...ys), mx = Math.max(...ys); const pd = (mx - mn) * .15 || mx * .05 || 1; mn = Math.max(0, mn - pd); mx = mx + pd;
+  const iw = W - padL - 10, ih = H - padB - padT;
+  const X = i => padL + (pts.length === 1 ? iw/2 : iw * i / (pts.length - 1)), Y = v => padT + ih - ih * (v - mn) / (mx - mn);
+  const color = o.color || 'var(--c3)';
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}">`;
+  for (let i = 0; i <= 3; i++){ const v = mn + (mx - mn) * i / 3, y = Y(v); s += `<line x1="${padL}" x2="${W-10}" y1="${y}" y2="${y}" stroke="#243040" ${i ? 'stroke-dasharray="2 4"' : ''}/><text x="${padL-8}" y="${y+4}" fill="#8a9bb0" font-size="11" text-anchor="end">${o.axis ? o.axis(v) : N1.format(v)}</text>`; }
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ');
+  s += `<path d="${path} L${X(pts.length-1)},${padT+ih} L${X(0)},${padT+ih} Z" fill="${color}" opacity=".10"/>`;
+  s += `<path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const every = Math.ceil(pts.length / 6);
+  pts.forEach((p, i) => { if (i % every === 0 || i === pts.length - 1) s += `<text x="${X(i)}" y="${H-6}" fill="#8a9bb0" font-size="11" text-anchor="middle">${p.label}</text>`; });
+  s += `<line id="xh" x1="0" x2="0" y1="${padT}" y2="${padT+ih}" stroke="#8a9bb0" stroke-dasharray="3 3" opacity="0"/><circle id="xp" r="5" fill="${color}" stroke="#121922" stroke-width="2" opacity="0"/>`;
+  const lp = pts[pts.length-1]; s += `<circle cx="${X(pts.length-1)}" cy="${Y(lp.y)}" r="4.5" fill="${color}" stroke="#121922" stroke-width="2"/>`;
+  s += `<rect x="${padL}" y="${padT}" width="${iw}" height="${ih}" fill="transparent" id="hit"/></svg>`;
+  wrap.innerHTML = s;
+  const svg = wrap.querySelector('svg'), hit = svg.querySelector('#hit'), xh = svg.querySelector('#xh'), xp = svg.querySelector('#xp');
+  const mv = e => { const b = svg.getBoundingClientRect(); const x = (e.clientX - b.left) * W / b.width; const i = Math.max(0, Math.min(pts.length - 1, Math.round((x - padL) / (iw / (pts.length - 1))))); const p = pts[i];
+    xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.setAttribute('opacity', .6); xp.setAttribute('cx', X(i)); xp.setAttribute('cy', Y(p.y)); xp.setAttribute('opacity', 1);
+    showTip(wrap, X(i) * b.width / W, Y(p.y) * b.height / H, `${p.full || p.label}<b>${(o.fmt || N1.format)(p.y)}</b>`); };
+  hit.addEventListener('pointermove', mv); hit.addEventListener('pointerdown', mv);
+  hit.addEventListener('pointerleave', () => { hideTip(wrap); xh.setAttribute('opacity', 0); xp.setAttribute('opacity', 0); });
+}
+function donut(wrap, legendEl, items){
+  const tot = items.reduce((a, b) => a + b.value, 0);
+  if (!tot){ wrap.innerHTML = ''; legendEl.innerHTML = `<div class="empty" style="padding:10px">${ico('chart')}<div class="mut">Aún no hay gastos en este periodo.</div></div>`; return; }
+  const S0 = 170, R = 80, r = 54, cx = S0/2, cy = S0/2; let a0 = -Math.PI/2;
+  let s = `<svg viewBox="0 0 ${S0} ${S0}" height="${S0}">`;
+  const arcs = items.filter(i => i.value > 0);
+  arcs.forEach((it, idx) => {
+    const frac = it.value / tot; const gap = arcs.length > 1 ? .018 : 0; const a1 = a0 + frac * Math.PI * 2;
+    const s0 = a0 + gap/2, s1 = Math.max(s0 + .001, a1 - gap/2), lg = s1 - s0 > Math.PI ? 1 : 0;
+    const p = (ang, rad) => `${(cx + rad*Math.cos(ang)).toFixed(2)},${(cy + rad*Math.sin(ang)).toFixed(2)}`;
+    const d = frac >= .9999 ? `M${cx},${cy-R} A${R},${R} 0 1 1 ${cx-.01},${cy-R} L${cx-.01},${cy-r} A${r},${r} 0 1 0 ${cx},${cy-r} Z` : `M${p(s0,R)} A${R},${R} 0 ${lg} 1 ${p(s1,R)} L${p(s1,r)} A${r},${r} 0 ${lg} 0 ${p(s0,r)} Z`;
+    s += `<path d="${d}" fill="${it.color}" data-k="${idx}" style="cursor:pointer"/>`;
+    a0 = a1;
+  });
+  s += `<text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#8a9bb0" font-size="11">Total</text><text x="${cx}" y="${cy+15}" text-anchor="middle" fill="#e8eef5" font-size="${tot >= 100000 ? 15 : 17}" font-weight="750">${MXN.format(tot)}</text></svg>`;
+  wrap.innerHTML = s;
+  legendEl.innerHTML = arcs.sort((a,b) => b.value - a.value).map(it => `<div class="li"><span class="sw" style="background:${it.color}"></span><span class="n">${it.label}</span><span class="a">${MXN.format(it.value)}</span><span class="p">${N0.format(it.value / tot * 100)}%</span></div>`).join('');
+  wrap.querySelectorAll('path[data-k]').forEach(pth => { const it = items.filter(i => i.value > 0)[+pth.dataset.k];
+    const sh = e => { const b = wrap.getBoundingClientRect(); showTip(wrap, e.clientX - b.left, e.clientY - b.top, `${it.label}<b>${MXN.format(it.value)} · ${N0.format(it.value/tot*100)}%</b>`); };
+    pth.addEventListener('pointermove', sh); pth.addEventListener('click', sh); pth.addEventListener('pointerleave', () => hideTip(wrap)); });
+}
+
+/* ===================== REPORTES ===================== */
+let periodo = '12m';
+function periodRange(){
+  const now = new Date(); const t = todayStr();
+  if (periodo === 'todo'){ const f = S.regs.map(r => r.fecha).sort()[0] || t; return {from:f, to:t, months:Math.max(1, Math.ceil(monthsBetween(f) + 1))}; }
+  if (periodo === 'anio') return {from:`${now.getFullYear()}-01-01`, to:t, months:now.getMonth() + 1};
+  const n = {'3m':3, '6m':6, '12m':12}[periodo]; const m = lastMonths(n)[0]; return {from:`${m.k}-01`, to:t, months:n};
+}
+function renderReportes(){
+  const P = [['3m','3 meses'],['6m','6 meses'],['12m','12 meses'],['anio','Este año'],['todo','Todo']];
+  $('#perChips').innerHTML = P.map(([k,n]) => `<button class="chip ${periodo === k ? 'act' : ''}" data-p="${k}">${n}</button>`).join('');
+  $$('#perChips [data-p]').forEach(b => b.onclick = () => { periodo = b.dataset.p; renderReportes(); });
+  const {from, to, months} = periodRange();
+  const regs = S.regs.filter(r => r.fecha >= from && r.fecha <= to);
+  const total = sumMonto(regs);
+  const fuel = regs.filter(r => r.tipo === 'combustible');
+  const litros = fuel.reduce((a, r) => a + (r.litros || 0), 0);
+  const kms = regs.filter(r => r.km).map(r => r.km);
+  const kmStart = kmEn(from) ?? (kms.length ? Math.min(...kms) : null); const kmEnd = kms.length ? Math.max(...kms) : null;
+  const rec = kmStart != null && kmEnd != null ? kmEnd - kmStart : 0;
+  const rend = rendimientos().filter(x => x.fecha >= from && x.fecha <= to);
+  const kmlAvg = rend.length ? rend.reduce((a, b) => a + b.km, 0) / rend.reduce((a, b) => a + b.l, 0) : null;
+  const k = (l, v) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`;
+  $('#kpis').innerHTML = k('Total gastado', MXN.format(total)) + k('Promedio mensual', MXN.format(total / months)) + k('Combustible', MXN.format(sumMonto(fuel)))
+    + k('Litros cargados', N0.format(litros) + ' L') + k('Km recorridos', rec > 0 ? N0.format(rec) : '—') + k('Rendimiento', kmlAvg ? N1.format(kmlAvg) + ' km/L' : '—')
+    + k('Costo por km', rec > 0 ? MXN2.format(total / rec) : '—') + k('Servicios y reparaciones', MXN.format(sumMonto(regs.filter(r => r.tipo === 'servicio' || r.tipo === 'reparacion'))))
+    + k('Registros', N0.format(regs.length));
+  // gasto por mes (hasta 24 barras)
+  const ms = lastMonths(Math.min(24, months));
+  barChart($('#chMes'), ms.map(m => ({label:months > 12 ? MESES[m.m].slice(0,1).toUpperCase() : MESES[m.m], full:`${MESES_L[m.m]} ${m.y}`, value:sumMonto(regs.filter(r => r.fecha.startsWith(m.k)))})), {h:200});
+  // categorías
+  const byG = {}; for (const r of regs){ const g = grupoDe(r); if (g && r.monto) byG[g] = (byG[g] || 0) + r.monto; }
+  donut($('#chCat'), $('#lgCat'), Object.entries(GRUPOS).map(([g, d]) => ({label:d.n, color:d.c, value:byG[g] || 0})));
+  // rendimiento
+  lineChart($('#chRend'), rend.map(x => { const d = parseD(x.fecha); return {label:`${d.getDate()} ${MESES[d.getMonth()]}`, full:`${fmtDate(x.fecha)} · ${fmtKm(x.km)} con ${N1.format(x.l)} L`, y:x.kml}; }), {color:'var(--c3)', fmt:v => N1.format(v) + ' km/L', empty:'Registra al menos 3 cargas con tanque lleno para ver la tendencia.'});
+  const pr = fuel.filter(r => r.precioL).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  lineChart($('#chPrecio'), pr.map(r => { const d = parseD(r.fecha); return {label:`${d.getDate()} ${MESES[d.getMonth()]}`, full:`${fmtDate(r.fecha)}${r.gas ? ' · ' + r.gas : ''}`, y:r.precioL}; }), {color:'var(--c1)', fmt:v => MXN2.format(v) + '/L', axis:v => '$' + N1.format(v)});
+  // km por mes
+  barChart($('#chKm'), ms.map(m => { const end = `${m.k}-31`, st = `${m.k}-01`; const a = kmEn(st), inMonth = S.regs.filter(r => r.km && r.fecha.startsWith(m.k)).map(r => r.km); const b = inMonth.length ? Math.max(...inMonth) : null; const base = a ?? (inMonth.length ? Math.min(...inMonth) : null); return {label:MESES[m.m], full:`${MESES_L[m.m]} ${m.y}`, value: b != null && base != null ? Math.max(0, b - base) : 0}; }), {h:170, color:'var(--c7)', fmt:v => fmtKm(v), axis:v => v >= 1000 ? N0.format(v/1000) + 'k' : N0.format(v)});
+}
+
+/* ===================== AJUSTES ===================== */
+function renderAjustes(){
+  $('#sNombre').value = S.veh.nombre || ''; $('#sModelo').value = S.veh.modelo || ''; $('#sPlacas').value = S.veh.placas || '';
+  $('#sOdo').value = S.veh.odo ?? ''; $('#sTanque').value = S.veh.tanque ?? ''; $('#sVin').value = S.veh.vin || '';
+  $('#remEdit').innerHTML = S.recs.map((r, i) => `<div class="remedit" data-i="${i}">
+    <div class="h"><span style="color:#9fd0ff">${ico(r.i)}</span><input type="text" data-k="n" value="${esc(r.n)}"><label style="display:flex;align-items:center;gap:6px;font-weight:400;font-size:13px;color:var(--mut)"><input type="checkbox" data-k="on" ${r.on ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--acc)">Activo</label></div>
+    <div class="f2"><div class="f"><label>Cada (km)</label><input type="number" inputmode="numeric" data-k="km" value="${r.km ?? ''}" placeholder="—"></div><div class="f"><label>Cada (meses)</label><input type="number" inputmode="numeric" data-k="m" value="${r.m ?? ''}" placeholder="—"></div></div>
+    <div class="f2"><div class="f" style="margin-bottom:0"><label>Último: fecha</label><input type="date" data-k="ultFecha" value="${r.ultFecha || ''}"></div><div class="f" style="margin-bottom:0"><label>Último: km</label><input type="number" inputmode="numeric" data-k="ultKm" value="${r.ultKm ?? ''}"></div></div>
+    ${r.custom ? `<button class="dng" data-del="${i}" style="margin-top:10px;min-height:36px;padding:6px 12px">Eliminar</button>` : ''}</div>`).join('');
+  $$('#remEdit [data-del]').forEach(b => b.onclick = () => { S.recs.splice(+b.dataset.del, 1); save(); renderAjustes(); });
+  updateBkInfo();
+}
+$('#sSave').onclick = () => { S.veh.nombre = $('#sNombre').value.trim() || 'Mi Passat'; S.veh.modelo = $('#sModelo').value.trim(); S.veh.placas = $('#sPlacas').value.trim().toUpperCase(); S.veh.odo = num($('#sOdo').value); S.veh.tanque = num($('#sTanque').value); S.veh.vin = $('#sVin').value.trim().toUpperCase(); save(); render(); toast('Vehículo guardado'); };
+$('#remSave').onclick = () => {
+  $$('#remEdit .remedit').forEach(el => { const r = S.recs[+el.dataset.i]; el.querySelectorAll('[data-k]').forEach(inp => { const k = inp.dataset.k; if (k === 'on') r.on = inp.checked; else if (k === 'n') r.n = inp.value.trim() || r.n; else if (k === 'ultFecha') r.ultFecha = inp.value || null; else r[k] = num(inp.value); }); });
+  save(); render(); toast('Recordatorios guardados');
+};
+$('#remAdd').onclick = () => { S.recs.push({id:uid(), n:'Nuevo recordatorio', i:'bell', km:null, m:12, ultKm:null, ultFecha:null, on:true, custom:true}); save(); renderAjustes(); };
+async function updateBkInfo(){ let n = 0; try { n = (await DB.keys()).length; } catch(_){} $('#bkInfo').textContent = `${S.regs.length} registros · ${n} fotos guardadas.`; }
+const blobToData = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+$('#bkExport').onclick = async () => {
+  toast('Preparando respaldo…');
+  const fotos = {}; for (const r of S.regs) for (const pid of r.fotos || []){ try { const b = await DB.get(pid); if (b) fotos[pid] = await blobToData(b); } catch(_){} }
+  const blob = new Blob([JSON.stringify({app:'mipassat', v:1, fecha:new Date().toISOString(), datos:S, fotos})], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `respaldo-mi-passat-${isoWeek(new Date())}-${todayStr()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+};
+$('#bkImport').onclick = () => $('#bkFile').click();
+$('#bkFile').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); if (j.app !== 'mipassat' || !j.datos) throw 0;
+    if (!confirm('¿Combinar este respaldo con los datos actuales? Los registros repetidos no se duplican.')) return;
+    const ids = new Set(S.regs.map(r => r.id)); let n = 0;
+    for (const r of j.datos.regs || []) if (!ids.has(r.id)){ S.regs.push(r); n++; }
+    for (const rr of j.datos.recs || []){ const ex = remById(rr.id); if (!ex) S.recs.push(rr); else if ((rr.ultFecha || '') > (ex.ultFecha || '')){ ex.ultFecha = rr.ultFecha; ex.ultKm = rr.ultKm; } }
+    if (!S.veh.odo && j.datos.veh) S.veh = {...j.datos.veh, ...Object.fromEntries(Object.entries(S.veh).filter(([,v]) => v))};
+    for (const [pid, data] of Object.entries(j.fotos || {})){ const b = await (await fetch(data)).blob(); await DB.put(pid, b); }
+    save(); render(); toast(`Importados ${n} registros`);
+  } catch(_){ toast('Archivo de respaldo no válido'); }
+};
+$('#wipeAll').onclick = async () => {
+  if (!confirm('¿Borrar TODOS los registros, recordatorios y fotos de este teléfono? No se puede deshacer. Exporta un respaldo antes si quieres conservarlos.')) return;
+  if (prompt('Escribe BORRAR para confirmar') !== 'BORRAR') return;
+  try { for (const k of await DB.keys()) await DB.del(k); } catch(_){}
+  localStorage.removeItem(K); S = loadS(); S.migrated = true; save(); go('inicio'); toast('Datos borrados');
+};
+
+/* ===================== OBD (integrado) ===================== */
+let elm = null, connected = false, busy = false, supported = new Set(), liveOn = false, demo = false, isCan;
 const logEl = $('#log');
 function log(t){ logEl.textContent += t + '\n'; if (logEl.textContent.length > 20000) logEl.textContent = logEl.textContent.slice(-15000); logEl.scrollTop = logEl.scrollHeight; }
-function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2600); }
 function setStatus(t, cls){ $('#status').textContent = t; $('#dot').className = 'dot' + (cls ? ' ' + cls : ''); }
 async function cmd(c, to){ log('> ' + c); const r = await elm.send(c, to); log(cleanLines(r).join(' | ') || '(vacío)'); return r; }
 function enable(on){ ['#btnFull','#btnDTC','#btnClear','#btnLive','#btnReady'].forEach(s => $(s).disabled = !on); }
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
 if (!('serial' in navigator)) $('#noSerial').hidden = false;
-
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('act', x === b));
-  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('act', s.id === 't-' + b.dataset.t));
-  window.scrollTo(0,0);
-  if (b.dataset.t === 'hist') renderHist();
-});
+$$('#dseg button').forEach(b => b.onclick = () => { $$('#dseg button').forEach(x => x.classList.toggle('act', x === b)); $$('.dpane').forEach(p => p.classList.toggle('act', p.id === 'p-' + b.dataset.p)); });
 
 async function doConnect(useDemo){
   if (busy) return;
   try {
-    busy = true; setStatus(useDemo ? 'Iniciando demo…' : 'Conectando…', 'busy');
+    busy = true; setStatus(useDemo ? 'Demo…' : 'Conectando…', 'busy');
     demo = useDemo; elm = useDemo ? new DemoELM() : new ELM();
     await elm.connect();
     const id = await cmd('ATZ', 6000);
     if (/TIMEOUT/.test(id)) throw new Error('El escáner no respondió. Revisa que esté conectado al puerto OBD y emparejado.');
     for (const c of ['ATE0','ATL0','ATS0','ATH0','ATAT1','ATSP0']) await cmd(c);
     const ver = (cleanLines(id).find(l => /ELM/i.test(l)) || 'ELM327').trim();
-    setStatus('Buscando protocolo del auto…', 'busy');
+    setStatus('Protocolo…', 'busy');
     const r0 = await cmd('0100', 12000);
-    if (isError(r0) && !frames(r0).length) throw new Error('El escáner respondió, pero el auto no. Pon la llave en ON o enciende el motor y vuelve a intentar.');
+    if (isError(r0) && !frames(r0).length) throw new Error('El escáner respondió, pero el auto no. Pon la llave en ON o enciende el motor.');
     const raws = [[0, r0]];
     if (pidData(r0,'01','00')?.[3] & 1){ const r = await cmd('0120'); raws.push([0x20, r]); if (pidData(r,'01','20')?.[3] & 1) raws.push([0x40, await cmd('0140')]); }
     supported = parseSupported(raws);
@@ -438,157 +1261,114 @@ async function doConnect(useDemo){
     isCan = /^[6-9AB]/.test(dpn) ? true : (/^[1-5]/.test(dpn) ? false : undefined);
     connected = true; enable(true);
     $('#btnConn').hidden = true; $('#btnDemo').hidden = true; $('#btnDisc').hidden = false;
-    $('#elmInfo').innerHTML = `${esc(ver)} · ${esc(proto)} · ${supported.size} sensores disponibles${demo ? ' · <b>DEMO</b>' : ''}`;
-    setStatus(demo ? 'Conectado (demo)' : 'Conectado', 'on');
-    buildPidSel(); toast('Conectado');
+    $('#elmInfo').innerHTML = `${esc(ver)} · ${esc(proto)} · ${supported.size} sensores${demo ? ' · <b>DEMO</b>' : ''}`;
+    setStatus(demo ? 'Demo' : 'Conectado', 'on');
+    buildPidSel(); toast('Escáner conectado');
   } catch(e){
-    log('! ' + e.message);
-    setStatus('Desconectado');
-    if (e.name !== 'NotFoundError') toast(e.message); else toast('No se eligió ningún dispositivo');
-    try{ await elm?.close(); }catch(_){}
+    log('! ' + e.message); setStatus('OBD');
+    toast(e.name === 'NotFoundError' ? 'No se eligió ningún dispositivo' : e.message);
+    try { await elm?.close(); } catch(_){}
     elm = null;
   } finally { busy = false; }
 }
-async function doDisconnect(){ liveOn = false; try{ await elm?.close(); }catch(_){} onLost(true); }
+async function doDisconnect(){ liveOn = false; try { await elm?.close(); } catch(_){} onLost(true); }
 function onLost(manual){
   connected = false; liveOn = false; enable(false);
   $('#btnConn').hidden = false; $('#btnDemo').hidden = false; $('#btnDisc').hidden = true;
   $('#btnLive').textContent = 'Iniciar'; $('#elmInfo').textContent = '';
-  setStatus('Desconectado'); if (!manual) toast('Se perdió la conexión con el escáner');
+  setStatus('OBD'); if (!manual) toast('Se perdió la conexión con el escáner');
 }
 $('#btnConn').onclick = () => doConnect(false);
 $('#btnDemo').onclick = () => doConnect(true);
 $('#btnDisc').onclick = doDisconnect;
-
 async function guard(fn){
   if (!connected || busy) return;
-  const wasLive = liveOn; if (wasLive) await stopLive();
+  if (liveOn) await stopLive();
   busy = true;
   try { await fn(); } catch(e){ log('! ' + e.message); toast('Error: ' + e.message); }
   finally { busy = false; }
 }
-
-/* --- lecturas --- */
-async function readDTCs(){
-  const stored = parseDTCs(await cmd('03', 8000), '43', isCan);
-  const pending = parseDTCs(await cmd('07', 8000), '47', isCan);
-  const permanent = parseDTCs(await cmd('0A', 8000), '4A', isCan);
-  return {stored, pending, permanent};
-}
+async function readDTCs(){ return {stored:parseDTCs(await cmd('03', 8000), '43', isCan), pending:parseDTCs(await cmd('07', 8000), '47', isCan), permanent:parseDTCs(await cmd('0A', 8000), '4A', isCan)}; }
 async function readBattery(){ const r = cleanLines(await cmd('ATRV')).join(''); const m = r.match(/([\d.]+)\s*V/i); return m ? parseFloat(m[1]) : null; }
-async function readPid(pid){ const d = pidData(await cmd('01' + pid), '01', pid); return d; }
+async function readPid(pid){ return pidData(await cmd('01' + pid), '01', pid); }
 async function readFreeze(){
   const d = pidData(await cmd('020200'), '02', '02');
   if (!d || d.length < 3 || (d[1] === 0 && d[2] === 0)) return null;
-  const out = {dtc: dtcStr(d[1], d[2]), vals: []};
-  for (const pid of ['04','05','06','07','0C','0D','11']){
-    const v = pidData(await cmd('02' + pid + '00'), '02', pid);
-    if (v && v.length > 1){ const def = PIDS[pid]; out.vals.push([def.n, def.f(v.slice(1)).toFixed(def.dec ?? 0), def.u]); }
-  }
+  const out = {dtc:dtcStr(d[1], d[2]), vals:[]};
+  for (const pid of ['04','05','06','07','0C','0D','11']){ const v = pidData(await cmd('02' + pid + '00'), '02', pid); if (v && v.length > 1){ const def = PIDS[pid]; out.vals.push([def.n, def.f(v.slice(1)).toFixed(def.dec ?? 0), def.u]); } }
   return out;
 }
-
-function dtcHTML(list, label, kind){
-  if (!list.length) return '';
-  return list.map(c => `<div class="dtc"><span class="pill ${kind} k">${label}</span><b>${c}</b><div class="mut" style="margin-top:4px">${esc(dtcDesc(c))}</div></div>`).join('');
-}
+function dtcHTML(list, label, kind){ return list.map(c => `<div class="dtc"><span class="pill ${kind} k">${label}</span><b>${c}</b><div class="mut" style="margin-top:4px">${esc(dtcDesc(c))}</div></div>`).join(''); }
 function renderDTCs(r){
   const total = r.stored.length + r.pending.length + r.permanent.length;
-  $('#dtcOut').innerHTML = total
-    ? dtcHTML(r.stored,'Activo','bad') + dtcHTML(r.pending,'Pendiente','warn') + dtcHTML(r.permanent,'Permanente','bad')
+  $('#dtcOut').innerHTML = total ? dtcHTML(r.stored,'Activo','bad') + dtcHTML(r.pending,'Pendiente','warn') + dtcHTML(r.permanent,'Permanente','bad')
     : `<p style="margin-top:12px"><span class="pill ok">Sin códigos</span> <span class="mut">La computadora del motor no reporta fallas.</span></p>`;
 }
-function renderFreeze(ff){
-  $('#ffCard').hidden = !ff;
-  if (!ff) return;
-  $('#ffOut').innerHTML = `<p class="mut" style="margin-bottom:6px">Guardado al registrarse <b>${ff.dtc}</b></p>` + ff.vals.map(([n,v,u]) => `<div class="kv"><span>${n}</span><span>${v} ${u}</span></div>`).join('');
-}
+function renderFreeze(ff){ $('#ffCard').hidden = !ff; if (!ff) return; $('#ffOut').innerHTML = `<p class="mut" style="margin-bottom:6px">Guardado al registrarse <b>${ff.dtc}</b></p>` + ff.vals.map(([n,v,u]) => `<div class="kv"><span>${n}</span><span>${v} ${u}</span></div>`).join(''); }
+function milIcon(on){ const c = on ? 'var(--warn)' : 'var(--mut)'; return `<svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"><path d="M8 20h4l3-4h10l2 3h5l2-2h4v14h-4l-3 4H21l-4-4h-5v-4H8z"/><path d="M4 18v14"/></svg>`; }
 function readyHTML(rd, vin, extra){
   if (!rd) return '<p class="mut">El auto no respondió a la lectura de monitores.</p>';
   const inc = rd.mons.filter(m => !m.ok && !m.cont).length;
-  let h = `<div class="mil" style="margin-bottom:10px">${milIcon(rd.mil)}<div><div class="big" style="font-size:20px">${rd.mil ? 'Testigo de falla ENCENDIDO' : 'Testigo de falla apagado'}</div><div class="mut">${rd.count} código(s) confirmados · motor ${rd.diesel ? 'diésel' : 'gasolina'}</div></div></div>`;
+  let h = `<div class="mil" style="margin-bottom:10px">${milIcon(rd.mil)}<div><div class="big">${rd.mil ? 'Testigo de falla ENCENDIDO' : 'Testigo de falla apagado'}</div><div class="mut">${rd.count} código(s) confirmados · motor ${rd.diesel ? 'diésel' : 'gasolina'}</div></div></div>`;
   h += `<p style="margin:8px 0 6px">${inc === 0 ? '<span class="pill ok">Monitores listos</span> <span class="mut">Apto para verificación vehicular.</span>' : `<span class="pill warn">${inc} monitor(es) incompletos</span> <span class="mut">Maneja unos días en ciudad y carretera antes de verificar.</span>`}</p>`;
   h += rd.mons.map(m => `<div class="mon"><span>${m.n}${m.cont ? ' <span class="mut">(continuo)</span>' : ''}</span><span class="pill ${m.ok ? 'ok' : 'warn'}">${m.ok ? 'Listo' : 'Incompleto'}</span></div>`).join('');
-  if (vin || extra){
-    h += '<div style="margin-top:12px">';
-    if (vin) h += `<div class="kv"><span>VIN</span><span style="font-family:ui-monospace,monospace">${esc(vin)}</span></div>`;
-    for (const [k,v] of (extra || [])) h += `<div class="kv"><span>${k}</span><span>${v}</span></div>`;
-    h += '</div>';
-  }
+  if (vin || extra){ h += '<div style="margin-top:12px">'; if (vin) h += `<div class="kv"><span>VIN</span><span style="font-family:ui-monospace,monospace">${esc(vin)}</span></div>`; for (const [k,v] of (extra || [])) h += `<div class="kv"><span>${k}</span><span>${v}</span></div>`; h += '</div>'; }
   return h;
 }
-function milIcon(on){
-  const c = on ? 'var(--warn)' : 'var(--mut)';
-  return `<svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"><path d="M8 20h4l3-4h10l2 3h5l2-2h4v14h-4l-3 4H21l-4-4h-5v-4H8z"/><path d="M4 18v14"/></svg>`;
+async function extras(){
+  const ex = []; const bat = await readBattery(); if (bat) ex.push(['Batería', bat.toFixed(1) + ' V']);
+  if (supported.has(0x31)){ const d = await readPid('31'); if (d) ex.push(['Km desde último borrado de códigos', N0.format(d[0]*256+d[1]) + ' km']); }
+  if (supported.has(0x21)){ const d = await readPid('21'); if (d) ex.push(['Km con testigo encendido', N0.format(d[0]*256+d[1]) + ' km']); }
+  return ex;
 }
-
+function addDiagReg(diag){
+  if (demo) return null;
+  const r = {id:uid(), tipo:'diagnostico', fecha:todayStr(), ts:new Date().toISOString(), km:kmActual(), diag, fotos:[]};
+  S.regs.push(r); if (diag.vin && !S.veh.vin) S.veh.vin = diag.vin; save(); return r;
+}
 $('#btnDTC').onclick = () => guard(async () => {
   $('#dtcOut').innerHTML = '<p class="mut" style="margin-top:10px"><span class="spin"></span>Leyendo…</p>';
   const r = await readDTCs(); renderDTCs(r);
   const ff = (r.stored.length || r.pending.length) ? await readFreeze() : null; renderFreeze(ff);
-  addHist({type:'codigos', dtcs:r, freeze:ff});
 });
 $('#btnClear').onclick = () => guard(async () => {
-  if (!confirm('¿Borrar los códigos de falla?\n\n• Hazlo con el motor APAGADO y la llave en ON.\n• Se borra también el cuadro congelado y los monitores de emisiones se reinician (no podrás verificar hasta que vuelvan a quedar listos).\n• Si la falla sigue, el código volverá.\n\nAntes de borrar se guarda una copia en el historial.')) return;
+  if (!confirm('¿Borrar los códigos de falla?\n\n• Hazlo con el motor APAGADO y la llave en ON.\n• Se borra el cuadro congelado y los monitores de emisiones se reinician (no podrás verificar hasta que vuelvan a quedar listos).\n• Si la falla sigue, el código volverá.\n\nAntes de borrar se guarda una copia en la bitácora.')) return;
   const before = await readDTCs();
-  addHist({type:'antes_de_borrar', dtcs:before});
   const r = await cmd('04', 10000);
-  if (/44/.test(r.replace(/\s/g,''))){ toast('Códigos borrados'); renderDTCs(await readDTCs()); renderFreeze(null); addHist({type:'borrado'}); }
+  if (/44/.test(r.replace(/\s/g,''))){ addDiagReg({borrado:true, dtcs:before}); toast('Códigos borrados'); renderDTCs(await readDTCs()); renderFreeze(null); }
   else toast('El auto no confirmó el borrado. Prueba con el motor apagado y llave en ON.');
 });
 $('#btnReady').onclick = () => guard(async () => {
   $('#readyOut').innerHTML = '<p class="mut"><span class="spin"></span>Leyendo…</p>';
-  const rd = parseReadiness(await readPid('01'));
-  const vin = parseVIN(await cmd('0902', 8000));
-  const extra = await extras();
-  $('#readyOut').innerHTML = readyHTML(rd, vin, extra);
+  const rd = parseReadiness(await readPid('01')); const vin = parseVIN(await cmd('0902', 8000)); const ex = await extras();
+  $('#readyOut').innerHTML = readyHTML(rd, vin, ex);
 });
-async function extras(){
-  const ex = []; const bat = await readBattery(); if (bat) ex.push(['Batería', bat.toFixed(1) + ' V']);
-  if (supported.has(0x31)){ const d = await readPid('31'); if (d) ex.push(['Km desde último borrado de códigos', (d[0]*256+d[1]).toLocaleString('es-MX') + ' km']); }
-  if (supported.has(0x21)){ const d = await readPid('21'); if (d) ex.push(['Km con testigo encendido', (d[0]*256+d[1]).toLocaleString('es-MX') + ' km']); }
-  return ex;
-}
 $('#btnFull').onclick = () => guard(async () => {
   const sm = $('#summary'); sm.hidden = false; sm.innerHTML = '<p class="mut"><span class="spin"></span>Diagnóstico en curso…</p>';
-  const vin = parseVIN(await cmd('0902', 8000));
-  const rd = parseReadiness(await readPid('01'));
-  const dt = await readDTCs();
-  const ff = (dt.stored.length || dt.pending.length) ? await readFreeze() : null;
-  const ex = await extras();
-  renderDTCs(dt); renderFreeze(ff);
-  $('#readyOut').innerHTML = readyHTML(rd, vin, ex);
+  const vin = parseVIN(await cmd('0902', 8000)); const rd = parseReadiness(await readPid('01')); const dt = await readDTCs();
+  const ff = (dt.stored.length || dt.pending.length) ? await readFreeze() : null; const ex = await extras();
+  renderDTCs(dt); renderFreeze(ff); $('#readyOut').innerHTML = readyHTML(rd, vin, ex);
   const all = [...dt.stored.map(c=>[c,'Activo','bad']), ...dt.pending.map(c=>[c,'Pendiente','warn']), ...dt.permanent.map(c=>[c,'Permanente','bad'])];
-  sm.innerHTML = `<h2>Resultado · ${new Date().toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</h2>` +
-    readyHTML(rd, vin, ex) +
-    `<h2 style="margin-top:16px">Códigos</h2>` +
-    (all.length ? all.map(([c,l,k]) => `<div class="dtc"><span class="pill ${k} k">${l}</span><b>${c}</b><div class="mut" style="margin-top:4px">${esc(dtcDesc(c))}</div></div>`).join('') : '<p><span class="pill ok">Sin códigos</span></p>');
-  addHist({type:'completo', vin, mil: rd?.mil, readiness: rd ? rd.mons.map(m => [m.n, m.ok]) : null, dtcs: dt, freeze: ff, extras: ex});
-  toast('Diagnóstico guardado en el historial');
+  const reg = addDiagReg({vin, mil:rd?.mil, readiness:rd ? rd.mons.map(m => [m.n, m.ok]) : null, dtcs:dt, freeze:ff, extras:ex});
+  sm.innerHTML = `<h2>Resultado · ${new Date().toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</h2>` + readyHTML(rd, vin, ex) + `<h2 style="margin-top:16px">Códigos</h2>` +
+    (all.length ? all.map(([c,l,k]) => `<div class="dtc"><span class="pill ${k} k">${l}</span><b>${c}</b><div class="mut" style="margin-top:4px">${esc(dtcDesc(c))}</div></div>`).join('') : '<p><span class="pill ok">Sin códigos</span></p>') +
+    (reg ? `<div class="row" style="margin-top:14px"><button id="diagKm" class="full">${ico('gauge','width:16px;height:16px;vertical-align:-3px;margin-right:6px')}Guardado en bitácora con ${reg.km ? fmtKm(reg.km) : 'sin km'} · Ajustar km</button></div>` : '<p class="mut" style="margin-top:12px">Modo demo: no se guarda en la bitácora.</p>');
+  const b = $('#diagKm'); if (b) b.onclick = () => openForm('diagnostico', reg.id);
+  toast(reg ? 'Diagnóstico guardado en la bitácora' : 'Diagnóstico demo listo');
 });
-
-/* --- datos en vivo --- */
 let selPids = (() => { try { return JSON.parse(localStorage.getItem('obd_sel_v1')) || null; } catch(_) { return null; } })();
 function avail(k){ return k === 'RV' || supported.has(parseInt(k,16)); }
 function buildPidSel(){
   if (!selPids) selPids = PID_ORDER.filter(k => PIDS[k].def);
-  $('#pidSel').innerHTML = PID_ORDER.map(k => [k, PIDS[k]]).map(([k,p]) => `<label class="chk"><input type="checkbox" value="${k}" ${selPids.includes(k) ? 'checked' : ''} ${avail(k) ? '' : 'disabled'}> ${p.n}${avail(k) ? '' : ' <span class="mut">(no disponible en tu auto)</span>'}</label>`).join('');
-  $('#pidSel').querySelectorAll('input').forEach(i => i.onchange = () => {
-    selPids = [...$('#pidSel').querySelectorAll('input:checked')].map(x => x.value);
-    try { localStorage.setItem('obd_sel_v1', JSON.stringify(selPids)); } catch(_) {}
-    buildTiles();
-  });
+  $('#pidSel').innerHTML = PID_ORDER.map(k => `<label class="chk"><input type="checkbox" value="${k}" ${selPids.includes(k) ? 'checked' : ''} ${avail(k) ? '' : 'disabled'}> ${PIDS[k].n}${avail(k) ? '' : ' <span class="mut">(no disponible)</span>'}</label>`).join('');
+  $('#pidSel').querySelectorAll('input').forEach(i => i.onchange = () => { selPids = [...$('#pidSel').querySelectorAll('input:checked')].map(x => x.value); try { localStorage.setItem('obd_sel_v1', JSON.stringify(selPids)); } catch(_){} buildTiles(); });
   buildTiles();
 }
-function buildTiles(){
-  $('#tiles').innerHTML = PID_ORDER.filter(k => selPids.includes(k) && avail(k)).map(k => `<div class="tile" id="tl-${k}"><div class="l">${PIDS[k].n}</div><div class="v">–<span class="u">${PIDS[k].u}</span></div></div>`).join('') || '<p class="mut">Elige al menos un dato abajo.</p>';
-}
+function buildTiles(){ $('#tiles').innerHTML = PID_ORDER.filter(k => selPids.includes(k) && avail(k)).map(k => `<div class="tile" id="tl-${k}"><div class="l">${PIDS[k].n}</div><div class="v">–<span class="u">${PIDS[k].u}</span></div></div>`).join('') || '<p class="mut">Elige al menos un dato abajo.</p>'; }
 function setTile(k, v){
-  const el = document.getElementById('tl-' + k); if (!el) return;
-  const p = PIDS[k];
+  const el = document.getElementById('tl-' + k); if (!el) return; const p = PIDS[k];
   if (v == null){ el.classList.add('na'); return; }
-  el.classList.remove('na');
-  el.classList.toggle('bad', !!p.bad?.(v)); el.classList.toggle('warn', !p.bad?.(v) && !!p.warn?.(v));
+  el.classList.remove('na'); el.classList.toggle('bad', !!p.bad?.(v)); el.classList.toggle('warn', !p.bad?.(v) && !!p.warn?.(v));
   el.querySelector('.v').innerHTML = v.toFixed(p.dec ?? 1) + `<span class="u">${p.u}</span>`;
 }
 async function stopLive(){ liveOn = false; while (busy) await new Promise(r => setTimeout(r, 50)); $('#btnLive').textContent = 'Iniciar'; $('#liveRate').textContent = ''; }
@@ -600,60 +1380,23 @@ $('#btnLive').onclick = async () => {
   try {
     while (liveOn && connected){
       const keys = PID_ORDER.filter(k => selPids.includes(k) && avail(k));
-      if (!keys.length) { await new Promise(r => setTimeout(r, 300)); continue; }
+      if (!keys.length){ await new Promise(r => setTimeout(r, 300)); continue; }
       for (const k of keys){
-        if (!liveOn) break;
-        let v = null;
-        if (k === 'RV') v = await readBattery();
-        else { const raw = await elm.send('01' + k, 2000); const d = pidData(raw, '01', k); if (d && d.length) v = PIDS[k].f(d); }
+        if (!liveOn) break; let v = null;
+        if (k === 'RV') v = await readBattery(); else { const raw = await elm.send('01' + k, 2000); const d = pidData(raw, '01', k); if (d && d.length) v = PIDS[k].f(d); }
         setTile(k, v); n++;
       }
-      const dt = (performance.now() - t0) / 1000;
-      if (dt > 2){ $('#liveRate').textContent = (n/dt).toFixed(1) + ' lecturas/s'; n = 0; t0 = performance.now(); }
+      const dt = (performance.now() - t0) / 1000; if (dt > 2){ $('#liveRate').textContent = (n/dt).toFixed(1) + ' lecturas/s'; n = 0; t0 = performance.now(); }
     }
   } catch(e){ log('! en vivo: ' + e.message); }
   finally { busy = false; liveOn = false; $('#btnLive').textContent = 'Iniciar'; }
 };
 
-/* --- historial --- */
-const HK = 'obd_hist_v1';
-function getHist(){ try { return JSON.parse(localStorage.getItem(HK)) || []; } catch(_) { return []; } }
-function putHist(h){ try { localStorage.setItem(HK, JSON.stringify(h)); return true; } catch(_) { toast('No se pudo guardar en este navegador'); return false; } }
-function addHist(e){ const now = new Date(); e.ts = now.toISOString(); e.semana = isoWeek(now); e.demo = demo || undefined; const h = getHist(); h.unshift(e); putHist(h.slice(0, 500)); }
-const TYPES = {completo:'Diagnóstico completo', codigos:'Lectura de códigos', antes_de_borrar:'Códigos antes de borrar', borrado:'Códigos borrados'};
-function renderHist(){
-  const h = getHist();
-  if (!h.length){ $('#histOut').innerHTML = '<p class="mut" style="margin-top:12px">Todavía no hay lecturas guardadas.</p>'; return; }
-  $('#histOut').innerHTML = h.map(e => {
-    const d = new Date(e.ts);
-    const codes = e.dtcs ? [...e.dtcs.stored, ...e.dtcs.pending.map(c => c + ' (pend.)'), ...e.dtcs.permanent.map(c => c + ' (perm.)')] : [];
-    const inc = e.readiness ? e.readiness.filter(m => !m[1]).length : null;
-    const bat = (e.extras || []).find(x => x[0] === 'Batería');
-    return `<div class="hist"><div class="h"><b>${TYPES[e.type] || e.type}${e.demo ? ' <span class="pill">demo</span>' : ''}</b><span class="pill">${e.semana}</span></div>
-      <div class="mut">${d.toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</div>
-      ${e.type === 'borrado' ? '' : `<div style="margin-top:6px">${codes.length ? codes.map(c => `<span class="pill bad" style="margin:2px 4px 2px 0">${c}</span>`).join('') : (e.dtcs ? '<span class="pill ok">Sin códigos</span>' : '')}</div>`}
-      ${inc != null ? `<div class="mut" style="margin-top:6px">${inc === 0 ? 'Monitores listos' : inc + ' monitor(es) incompletos'}${bat ? ' · Batería ' + bat[1] : ''}</div>` : ''}
-    </div>`;
-  }).join('');
-}
-$('#btnExport').onclick = () => {
-  const blob = new Blob([JSON.stringify(getHist(), null, 2)], {type:'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'historial-obd-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
-$('#btnImport').onclick = () => $('#fileImp').click();
-$('#fileImp').onchange = async ev => {
-  const f = ev.target.files[0]; if (!f) return;
-  try {
-    const data = JSON.parse(await f.text()); if (!Array.isArray(data)) throw 0;
-    const seen = new Set(getHist().map(e => e.ts));
-    const merged = [...getHist(), ...data.filter(e => e && e.ts && !seen.has(e.ts))].sort((a,b) => b.ts.localeCompare(a.ts));
-    putHist(merged); renderHist(); toast('Historial importado');
-  } catch(_) { toast('Archivo no válido'); }
-  ev.target.value = '';
-};
-$('#btnWipe').onclick = () => { if (confirm('¿Borrar todo el historial guardado en este teléfono? No se puede deshacer. Si quieres conservarlo, primero usa Exportar JSON.')){ putHist([]); renderHist(); } };
+/* ===================== ARRANQUE ===================== */
+save();
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (curTab === 'inicio' || curTab === 'reportes') render(); }, 200); });
+render();
+
 </script>
 </body>
 </html>
