@@ -1394,7 +1394,11 @@ $('#btnLive').onclick = async () => {
 
 /* ===================== ARRANQUE ===================== */
 save();
-let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (curTab === 'inicio' || curTab === 'reportes') render(); }, 200); });
+let rsT, lastW = window.innerWidth; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => {
+  // el teclado cambia solo el alto: redibujar solo si cambia el ancho y no se está escribiendo
+  if (Math.abs(window.innerWidth - lastW) < 40) return;
+  const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  lastW = window.innerWidth; if (curTab === 'inicio' || curTab === 'reportes') render(); }, 250); });
 render();
 
 </script>
